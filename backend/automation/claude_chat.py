@@ -78,11 +78,12 @@ async def wait_for_streaming_complete(
 
     # Signal 2: text stability — poll until response text length is unchanged
     # for stability_ms ms, guarding against brief pauses mid-stream.
+    # If the selector matches no element, Signal 1 is sufficient — return true.
     await page.wait_for_function(
         """
         ({selector, stabilityMs}) => {
             const el = document.querySelector(selector);
-            if (!el) return false;
+            if (!el) return true;  // selector not found; Signal 1 already confirmed done
             const len = el.innerText.length;
             if (!window._prevLen || window._prevLen !== len) {
                 window._prevLen = len;

@@ -65,21 +65,62 @@ async def main() -> None:
             print(b)
 
         # === Response content elements ===
-        print("\n=== Response content elements ===")
+        print("\n=== Response content elements (last assistant message) ===")
         responses = await claude_page.evaluate(
             """
-            () => [...document.querySelectorAll('[class*="message"], [class*="response"], [data-testid*="message"]')]
-              .slice(0, 5)
-              .map(el => ({
-                tag: el.tagName,
-                classes: el.className.slice(0, 80),
-                testid: el.dataset?.testid,
-                textPreview: el.innerText.slice(0, 60),
+            () => {
+                // Try known Claude.ai response selectors in priority order
+                const candidates = [
+                    '[data-message-author-role="assistant"]',
+                    '.font-claude-message',
+                    '[class*="prose"]',
+                    '[class*="markdown"]',
+                    '[class*="message-content"]',
+                    '[data-testid*="message"]',
+                    '[class*="response"]',
+                ];
+                const results = [];
+                for (const sel of candidates) {
+                    const els = document.querySelectorAll(sel);
+                    if (els.length > 0) {
+                        const last = els[els.length - 1];
+                        results.push({
+                            selector: sel,
+                            count: els.length,
+                            tag: last.tagName,
+                            classes: last.className.slice(0, 100),
+                            testid: last.dataset?.testid || null,
+                            role: last.getAttribute('data-message-author-role') || null,
+                            textPreview: last.innerText.slice(0, 80),
+                        });
+                    }
+                }
+                return results;
+            }
+            """
+        )
+        if responses:
+            for r in responses:
+                print(r)
+        else:
+            print("  (none found — run this script while a Claude response is visible in the tab)")
+
+        # === Stop / Send buttons during generation ===
+        print("\n=== All buttons (run while Claude is generating for Stop button) ===")
+        buttons2 = await claude_page.evaluate(
+            """
+            () => [...document.querySelectorAll('button')]
+              .filter(b => b.getAttribute('aria-label') || b.dataset?.testid)
+              .map(b => ({
+                text: b.innerText.slice(0, 30),
+                ariaLabel: b.getAttribute('aria-label'),
+                testid: b.dataset?.testid,
+                type: b.type,
               }))
             """
         )
-        for r in responses:
-            print(r)
+        for b in buttons2:
+            print(b)
 
         print(
             "\nDone. Update backend/automation/selectors.py with the values above."

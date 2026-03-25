@@ -11,13 +11,12 @@ CLAUDE_INPUT_SELECTOR = '[data-testid="chat-input"]'
 # Confirmed: div.tiptap.ProseMirror with data-testid="chat-input", aria-label="Write your prompt to Claude"
 
 CLAUDE_STOP_BUTTON_SELECTOR = 'button[aria-label="Stop"]'
-# Not visible during discovery (Claude wasn't generating) — best known value from community
-# Fallback: 'button:has-text("Stop")'
+# Not visible during discovery (Claude wasn't generating) — run again while generating to confirm
+# Fallback: 'button[aria-label="Stop generating"]'
 
 CLAUDE_SEND_BUTTON_SELECTOR = 'button[type="submit"]'
 # Confirmed: submit button with no aria-label or testid
 
-CLAUDE_RESPONSE_SELECTOR = '[data-testid="message-content"]'
-# Not visible during discovery (new chat page, no response yet) — hypothesis
-# Fallback: 'div.font-claude-message'
-# Verify after first live run
+CLAUDE_RESPONSE_SELECTOR = '.standard-markdown'
+# Confirmed: div.standard-markdown (class also contains: grid-cols-1 grid gap-3)
+# 2 elements per conversation = one per Claude turn; last() gives most recent response
