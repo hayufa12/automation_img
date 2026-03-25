@@ -13,7 +13,7 @@ Five phases build the pipeline in strict dependency order: prove CDP and browser
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - Project scaffolding, Chrome CDP connection, tab discovery, and download behavior validation
-- [ ] **Phase 2: Claude Automation** - Research and prompt generation via Claude.ai tab, JSON state persistence for pipeline resume
+- [x] **Phase 2: Claude Automation** - Research and prompt generation via Claude.ai tab, JSON state persistence for pipeline resume (completed 2026-03-25)
 - [ ] **Phase 3: Flow Automation and File Processing** - Image generation via Flow tab, download, PNG-to-JPG conversion, and output organization
 - [ ] **Phase 4: Pipeline Orchestration and Backend** - Full run orchestrator, FastAPI API with SSE, run management, and abort/cancel
 - [ ] **Phase 5: Dashboard** - React/Next.js dashboard with run trigger, live status log, prompt preview, output listing, and settings
@@ -44,7 +44,7 @@ Plans:
   3. Each prompt is paired with an Adobe Stock standard title that will become the filename
   4. A metadata CSV structure is generated with Filename (.jpg), Title, Keywords (exactly 50), Category, and Releases (empty) columns
   5. A JSON state file containing all 10 prompts and CSV data is written to disk before image generation begins; a re-run after interruption reads this file and does not call Claude again
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 Plans:
 - [ ] 02-01-PLAN.md — Selector discovery script, selectors.py constants, claude_chat.py with submit/wait/extract
 - [x] 02-02-PLAN.md — Pydantic state models, JSON persistence, CSV generation, filename sanitization
@@ -94,7 +94,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete | 2026-03-25 |
-| 2. Claude Automation | 2/3 | In Progress|  |
+| 2. Claude Automation | 3/3 | Complete   | 2026-03-25 |
 | 3. Flow Automation and File Processing | 0/TBD | Not started | - |
 | 4. Pipeline Orchestration and Backend | 0/TBD | Not started | - |
 | 5. Dashboard | 0/TBD | Not started | - |

@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-claude-automation/02-01-PLAN.md
-last_updated: "2026-03-25T09:08:02.808Z"
-last_activity: 2026-03-25 — Plan 02-02 executed (Pydantic state models, JSON roundtrip, Adobe Stock CSV, sanitize_filename, 10 tests green)
+stopped_at: Completed 02-claude-automation/02-03-PLAN.md
+last_updated: "2026-03-25T09:17:50Z"
+last_activity: 2026-03-25 — Plan 02-03 executed (prompt templates, parse_prompts, run_research two-turn orchestration, 8 tests green, full suite 34/34)
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 5
-  completed_plans: 4
-  percent: 40
+  total_plans: 6
+  completed_plans: 5
+  percent: 50
 ---
 
 # Project State
@@ -26,33 +26,34 @@ See: .planning/PROJECT.md (updated 2026-03-24)
 ## Current Position
 
 Phase: 2 of 5 (Claude Automation) — In progress
-Plan: 2 of ? in current phase — COMPLETE
+Plan: 3 of ? in current phase — COMPLETE
 Status: In progress
-Last activity: 2026-03-25 — Plan 02-02 executed (Pydantic state models, JSON roundtrip, Adobe Stock CSV, sanitize_filename, 10 tests green)
+Last activity: 2026-03-25 — Plan 02-03 executed (prompt templates, parse_prompts, run_research two-turn orchestration, 8 tests green, full suite 34/34)
 
-Progress: [████░░░░░░] 40% (Phase 1 complete, Phase 2 in progress)
+Progress: [█████░░░░░] 50% (Phase 1 complete, Phase 2 in progress)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 2
-- Average duration: 9 min
-- Total execution time: 0.30 hours
+- Total plans completed: 3
+- Average duration: 7 min
+- Total execution time: 0.37 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 2 | 17 min | 9 min |
-| 02-claude-automation | 1 | 2 min | 2 min |
+| 02-claude-automation | 2 | 5 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 15 min, 2 min, 2 min
+- Last 5 plans: 15 min, 2 min, 2 min, 3 min
 - Trend: faster
 
 *Updated after each plan completion*
 | Phase 02-claude-automation P01 | 8 | 1 tasks | 4 files |
 | Phase 02-claude-automation P01 | 30min | 2 tasks | 4 files |
+| Phase 02-claude-automation P03 | 3min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,10 @@ Recent decisions affecting current work:
 - [Phase 02-01]: locator.click() before locator.fill() for ProseMirror explicit focus (confirmed workaround)
 - [Phase 02-claude-automation]: CLAUDE_INPUT_SELECTOR confirmed as [data-testid='chat-input'] from live DOM; CLAUDE_SEND_BUTTON_SELECTOR confirmed as button[type='submit']
 - [Phase 02-claude-automation]: CLAUDE_STOP_BUTTON_SELECTOR and CLAUDE_RESPONSE_SELECTOR kept as best-known values — not visible during idle DOM discovery; marked for re-verification on first live run
+- [02-03]: regex lookahead split for numbered block parsing — re.split with positive lookahead preserves block boundaries without consuming delimiters
+- [02-03]: keywords split on ", " with fallback to "," — handles Claude output variation without failing
+- [02-03]: keyword padding uses stock-N placeholder names with warning log — keeps PromptRecord schema valid even when Claude under-generates keywords
+- [02-03]: parse_prompt_with_title exported as public function — enables downstream testing and reuse by Phase 3
 
 ### Pending Todos
 
@@ -92,6 +97,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-25T09:08:02.804Z
-Stopped at: Completed 02-claude-automation/02-01-PLAN.md
+Last session: 2026-03-25T09:17:50Z
+Stopped at: Completed 02-claude-automation/02-03-PLAN.md
 Resume file: None
