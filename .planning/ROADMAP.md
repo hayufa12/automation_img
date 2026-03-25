@@ -29,7 +29,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Running the setup utility against a Chrome instance that is not running (or lacks the expected tabs) displays a clear, actionable error message — no stack traces
   3. The Chrome debug port is configurable without editing source code (settings file or environment variable)
   4. A test script can route a CDP-triggered download to a specified output directory using `Page.setDownloadBehavior` — download lands in the right place
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 01-01-PLAN.md — Scaffold monorepo, config, test infrastructure, Chrome launcher
+- [ ] 01-02-PLAN.md — Implement CDP connection, tab discovery, status endpoint, all tests green
 
 ### Phase 2: Claude Automation
 **Goal**: The system can drive the Claude.ai tab to produce exactly 10 research-informed image prompts, a metadata CSV structure, and a persisted JSON state file — ready to hand off to image generation
@@ -86,7 +89,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/TBD | Not started | - |
+| 1. Foundation | 0/2 | Planning complete | - |
 | 2. Claude Automation | 0/TBD | Not started | - |
 | 3. Flow Automation and File Processing | 0/TBD | Not started | - |
 | 4. Pipeline Orchestration and Backend | 0/TBD | Not started | - |
