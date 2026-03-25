@@ -33,6 +33,7 @@ def mock_page() -> MagicMock:
 
     page.locator = MagicMock(return_value=locator_mock)
     page.wait_for_function = AsyncMock()
+    page.wait_for_timeout = AsyncMock()
 
     return page
 
@@ -43,29 +44,28 @@ def mock_page() -> MagicMock:
 
 
 @pytest.mark.asyncio
-async def test_submit_message_fills_and_presses_enter():
-    """submit_message calls fill() with the message and then press('Enter')."""
+async def test_submit_message_fills_and_clicks_send():
+    """submit_message calls fill() with the message then clicks the send button."""
     page = mock_page()
     locator = page.locator.return_value
 
     await submit_message(page, "Hello Claude")
 
     locator.fill.assert_awaited_once_with("Hello Claude")
-    locator.press.assert_awaited_once_with("Enter")
+    locator.click.assert_awaited()
 
 
 @pytest.mark.asyncio
 async def test_submit_message_waits_for_visible():
-    """submit_message calls wait_for(state='visible', timeout=10000) before fill."""
+    """submit_message calls wait_for(state='visible') on input before fill."""
     page = mock_page()
     locator = page.locator.return_value
     call_order: list[str] = []
 
-    # Track call order
-    async def record_wait_for(**kwargs):  # noqa: ANN201
+    async def record_wait_for(**kwargs):
         call_order.append("wait_for")
 
-    async def record_fill(text):  # noqa: ANN201
+    async def record_fill(text):
         call_order.append("fill")
 
     locator.wait_for = AsyncMock(side_effect=record_wait_for)
@@ -73,10 +73,9 @@ async def test_submit_message_waits_for_visible():
 
     await submit_message(page, "test")
 
-    locator.wait_for.assert_awaited_once_with(state="visible", timeout=10_000)
-    assert call_order.index("wait_for") < call_order.index("fill"), (
-        "wait_for must be called before fill"
-    )
+    # wait_for called at least twice: once for input visible, once for send button visible
+    assert locator.wait_for.await_count >= 2
+    assert call_order[0] == "wait_for", "wait_for must be called before fill"
 
 
 # ---------------------------------------------------------------------------
@@ -86,20 +85,20 @@ async def test_submit_message_waits_for_visible():
 
 @pytest.mark.asyncio
 async def test_wait_for_streaming_complete_both_signals():
-    """wait_for_streaming_complete calls wait_for(hidden) then wait_for_function."""
+    """wait_for_streaming_complete waits for stop button visible then hidden, then settles."""
     page = mock_page()
     locator = page.locator.return_value
 
     await wait_for_streaming_complete(page)
 
-    locator.wait_for.assert_awaited_once_with(
-        state="hidden",
-        timeout=120_000,
-    )
-    page.wait_for_function.assert_awaited_once()
-    # Confirm polling interval is passed
-    _, kwargs = page.wait_for_function.call_args
-    assert kwargs.get("polling") == 200
+    # wait_for called twice: visible (generation started) then hidden (generation done)
+    assert locator.wait_for.await_count == 2
+    calls = locator.wait_for.call_args_list
+    assert calls[0].kwargs["state"] == "visible"
+    assert calls[1].kwargs["state"] == "hidden"
+    assert calls[1].kwargs["timeout"] == 120_000
+    # Fixed settle delay called after stop button hides
+    page.wait_for_timeout.assert_awaited_once_with(1500)
 
 
 @pytest.mark.asyncio

@@ -39,9 +39,12 @@ async def submit_message(page: Page, message: str) -> None:
     """
     input_el = page.locator(CLAUDE_INPUT_SELECTOR)
     await input_el.wait_for(state="visible", timeout=10_000)
-    await input_el.click()   # explicit focus for ProseMirror
+    await input_el.click()   # explicit focus for tiptap/ProseMirror
     await input_el.fill(message)
-    await input_el.press("Enter")
+    # Click the send button — more reliable than Enter on tiptap editors
+    send_btn = page.locator(CLAUDE_SEND_BUTTON_SELECTOR)
+    await send_btn.wait_for(state="visible", timeout=5_000)
+    await send_btn.click()
 
 
 async def wait_for_streaming_complete(
@@ -70,33 +73,16 @@ async def wait_for_streaming_complete(
         playwright.async_api.TimeoutError: Propagates naturally if
             *timeout_ms* elapses without both signals firing.
     """
-    # Signal 1: stop button disappears (streaming has ended at the protocol level)
-    await page.locator(CLAUDE_STOP_BUTTON_SELECTOR).wait_for(
-        state="hidden",
-        timeout=timeout_ms,
-    )
+    stop_btn = page.locator(CLAUDE_STOP_BUTTON_SELECTOR)
 
-    # Signal 2: text stability — poll until response text length is unchanged
-    # for stability_ms ms, guarding against brief pauses mid-stream.
-    # If the selector matches no element, Signal 1 is sufficient — return true.
-    await page.wait_for_function(
-        """
-        ({selector, stabilityMs}) => {
-            const el = document.querySelector(selector);
-            if (!el) return true;  // selector not found; Signal 1 already confirmed done
-            const len = el.innerText.length;
-            if (!window._prevLen || window._prevLen !== len) {
-                window._prevLen = len;
-                window._stableStart = Date.now();
-                return false;
-            }
-            return (Date.now() - window._stableStart) >= stabilityMs;
-        }
-        """,
-        arg={"selector": CLAUDE_RESPONSE_SELECTOR, "stabilityMs": stability_ms},
-        timeout=timeout_ms,
-        polling=200,
-    )
+    # Signal 1a: stop button appears — confirms generation actually started
+    await stop_btn.wait_for(state="visible", timeout=30_000)
+
+    # Signal 1b: stop button disappears — streaming has ended
+    await stop_btn.wait_for(state="hidden", timeout=timeout_ms)
+
+    # Signal 2: fixed DOM-settle delay (response elements render after stop button hides)
+    await page.wait_for_timeout(stability_ms)
 
 
 async def extract_last_response(page: Page) -> str:
