@@ -47,7 +47,7 @@ def sanitize_filename(name: str) -> str:
     return result.strip()
 
 
-ADOBE_STOCK_FIELDNAMES = ["Filename", "Title", "Keywords", "Category", "Releases"]
+ADOBE_STOCK_FIELDNAMES = ["Filename", "Title", "Keywords", "Category", "Releases", "Prompt"]
 
 
 def write_csv(state: PipelineState, output_dir: Path) -> Path:
@@ -63,5 +63,6 @@ def write_csv(state: PipelineState, output_dir: Path) -> Path:
                 "Keywords": ", ".join(record.keywords),
                 "Category": record.category,
                 "Releases": "",
+                "Prompt": record.prompt,
             })
     return path
