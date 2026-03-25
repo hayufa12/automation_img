@@ -47,7 +47,7 @@ Plans:
 **Plans:** 3 plans
 Plans:
 - [ ] 02-01-PLAN.md — Selector discovery script, selectors.py constants, claude_chat.py with submit/wait/extract
-- [ ] 02-02-PLAN.md — Pydantic state models, JSON persistence, CSV generation, filename sanitization
+- [x] 02-02-PLAN.md — Pydantic state models, JSON persistence, CSV generation, filename sanitization
 - [ ] 02-03-PLAN.md — Prompt templates, research service orchestrator, prompt parsing, wiring
 
 ### Phase 3: Flow Automation and File Processing
@@ -94,7 +94,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete | 2026-03-25 |
-| 2. Claude Automation | 0/3 | Not started | - |
+| 2. Claude Automation | 1/3 | In progress | - |
 | 3. Flow Automation and File Processing | 0/TBD | Not started | - |
 | 4. Pipeline Orchestration and Backend | 0/TBD | Not started | - |
 | 5. Dashboard | 0/TBD | Not started | - |

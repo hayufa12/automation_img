@@ -17,8 +17,8 @@
 - [ ] **RSCH-01**: System submits a niche research prompt to the open Claude.ai tab and waits for streaming to fully complete before reading the response
 - [ ] **RSCH-02**: System submits a prompt-generation request to Claude.ai and extracts exactly 10 image prompts, each with a high-selling Adobe Stock standard title as the filename
 - [ ] **RSCH-03**: Each generated prompt specifies 16:9 landscape orientation, no visible faces, camera model, shot type, lens, lighting, place, subjects, and objects
-- [ ] **RSCH-04**: System generates a metadata CSV with columns: Filename (.jpg), Title, Keywords (exactly 50), Category, Releases (empty)
-- [ ] **RSCH-05**: System persists the 10 prompts and CSV data to a JSON state file before image generation begins (enables resume on failure)
+- [x] **RSCH-04**: System generates a metadata CSV with columns: Filename (.jpg), Title, Keywords (exactly 50), Category, Releases (empty)
+- [x] **RSCH-05**: System persists the 10 prompts and CSV data to a JSON state file before image generation begins (enables resume on failure)
 
 ### Image Generation
 
@@ -103,8 +103,8 @@
 | RSCH-01 | Phase 2 | Pending |
 | RSCH-02 | Phase 2 | Pending |
 | RSCH-03 | Phase 2 | Pending |
-| RSCH-04 | Phase 2 | Pending |
-| RSCH-05 | Phase 2 | Pending |
+| RSCH-04 | Phase 2 | Complete |
+| RSCH-05 | Phase 2 | Complete |
 | IMGN-01 | Phase 3 | Pending |
 | IMGN-02 | Phase 3 | Pending |
 | IMGN-03 | Phase 3 | Pending |

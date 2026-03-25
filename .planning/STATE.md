@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-foundation/01-02-PLAN.md
-last_updated: "2026-03-25T02:01:19.189Z"
-last_activity: 2026-03-25 — Plan 01-02 executed (Chrome CDP attach, tab discovery, download routing, /api/status/chrome wired, all 10 tests green)
+stopped_at: Completed 02-claude-automation/02-02-PLAN.md
+last_updated: "2026-03-25T05:13:00Z"
+last_activity: 2026-03-25 — Plan 02-02 executed (Pydantic state models, JSON roundtrip, Adobe Stock CSV, sanitize_filename, 10 tests green)
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
-  percent: 100
+  total_plans: 3
+  completed_plans: 3
+  percent: 40
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-24)
 
 **Core value:** End-to-end automation from topic input to a ready-to-upload folder of renamed, formatted images and their metadata CSV — with zero manual steps between dashboard submit and output folder.
-**Current focus:** Phase 2 - Automation
+**Current focus:** Phase 2 - Claude Automation
 
 ## Current Position
 
-Phase: 1 of 5 (Foundation) — COMPLETE
-Plan: 2 of 2 in current phase — COMPLETE
+Phase: 2 of 5 (Claude Automation) — In progress
+Plan: 2 of ? in current phase — COMPLETE
 Status: In progress
-Last activity: 2026-03-25 — Plan 01-02 executed (Chrome CDP attach, tab discovery, download routing, /api/status/chrome wired, all 10 tests green)
+Last activity: 2026-03-25 — Plan 02-02 executed (Pydantic state models, JSON roundtrip, Adobe Stock CSV, sanitize_filename, 10 tests green)
 
-Progress: [██████████] 100% (Phase 1 complete)
+Progress: [████░░░░░░] 40% (Phase 1 complete, Phase 2 in progress)
 
 ## Performance Metrics
 
@@ -44,9 +44,10 @@ Progress: [██████████] 100% (Phase 1 complete)
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 2 | 17 min | 9 min |
+| 02-claude-automation | 1 | 2 min | 2 min |
 
 **Recent Trend:**
-- Last 5 plans: 15 min, 2 min
+- Last 5 plans: 15 min, 2 min, 2 min
 - Trend: faster
 
 *Updated after each plan completion*
@@ -67,6 +68,10 @@ Recent decisions affecting current work:
 - [01-02]: attach_to_chrome uses timeout=5000 (not default 30000) — fail fast for status probe UX
 - [01-02]: endpoint catches ConnectionError and RuntimeError separately — different messages for missing Chrome vs missing tab
 - [01-02]: browser.close() in finally block inside inner try — cleanup even when tab lookup fails
+- [02-02]: model_dump_json / model_validate_json over stdlib json.dumps — Pydantic 2.x native methods validate schema on both write and read
+- [02-02]: ADOBE_STOCK_FIELDNAMES as module-level constant — single change point if Adobe changes CSV spec
+- [02-02]: bare except Exception in read_state — catches both json.JSONDecodeError and Pydantic ValidationError, returns None for both
+- [02-02]: sanitize_filename uses set-membership comprehension over re.sub — avoids regex import for simple character-filter
 
 ### Pending Todos
 
@@ -80,6 +85,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-25T01:56:07Z
-Stopped at: Completed 01-foundation/01-02-PLAN.md
-Resume file: .planning/phases/02-automation/ (next phase)
+Last session: 2026-03-25T05:13:00Z
+Stopped at: Completed 02-claude-automation/02-02-PLAN.md
+Resume file: .planning/phases/02-claude-automation/ (next plan in phase)
