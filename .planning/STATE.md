@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Checkpoint: 02-claude-automation/02-01 Task 2 — awaiting human action (run discover_selectors.py against live Chrome)"
-last_updated: "2026-03-25T05:14:49.445Z"
+stopped_at: Completed 02-claude-automation/02-01-PLAN.md
+last_updated: "2026-03-25T09:08:02.808Z"
 last_activity: 2026-03-25 — Plan 02-02 executed (Pydantic state models, JSON roundtrip, Adobe Stock CSV, sanitize_filename, 10 tests green)
 progress:
   total_phases: 5
@@ -52,6 +52,7 @@ Progress: [████░░░░░░] 40% (Phase 1 complete, Phase 2 in pro
 
 *Updated after each plan completion*
 | Phase 02-claude-automation P01 | 8 | 1 tasks | 4 files |
+| Phase 02-claude-automation P01 | 30min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,8 @@ Recent decisions affecting current work:
 - [Phase 02-01]: Selector constants in selectors.py (not inline) — single change point when Claude.ai updates UI
 - [Phase 02-01]: Two-signal streaming detection: stop button hidden + text stability poll — never read before both fire
 - [Phase 02-01]: locator.click() before locator.fill() for ProseMirror explicit focus (confirmed workaround)
+- [Phase 02-claude-automation]: CLAUDE_INPUT_SELECTOR confirmed as [data-testid='chat-input'] from live DOM; CLAUDE_SEND_BUTTON_SELECTOR confirmed as button[type='submit']
+- [Phase 02-claude-automation]: CLAUDE_STOP_BUTTON_SELECTOR and CLAUDE_RESPONSE_SELECTOR kept as best-known values — not visible during idle DOM discovery; marked for re-verification on first live run
 
 ### Pending Todos
 
@@ -89,6 +92,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-25T05:14:49.442Z
-Stopped at: Checkpoint: 02-claude-automation/02-01 Task 2 — awaiting human action (run discover_selectors.py against live Chrome)
+Last session: 2026-03-25T09:08:02.804Z
+Stopped at: Completed 02-claude-automation/02-01-PLAN.md
 Resume file: None
