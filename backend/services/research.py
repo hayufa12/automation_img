@@ -5,14 +5,13 @@ Research orchestration service.
 
 Orchestrates two sequential Claude.ai conversations:
   Turn 1 — Niche research: identify 10 commercially viable scene concepts.
-  Turn 2 — Prompt generation: produce 10 detailed image prompts with titles,
-            50 keywords each, and Adobe Stock categories.
+  Turn 2 — Prompt generation: produce exactly 10 prompts as a JSON array.
 
 Exports:
-    run_research        — async orchestration entry point
-    parse_prompts       — parse Claude's numbered list into 10 structured dicts
-    parse_prompt_with_title — parse a single numbered block (used internally)
+    run_research   — async orchestration entry point
+    parse_prompts  — extract and validate JSON array from Claude's response
 """
+import json
 import logging
 import re
 from pathlib import Path
@@ -36,92 +35,65 @@ from backend.state import (
 logger = logging.getLogger(__name__)
 
 
-def parse_prompt_with_title(block: str) -> dict:
-    """
-    Parse a single numbered prompt block into a structured dict.
-
-    Expected block format (leading number and dot already stripped):
-
-        [DETAILED IMAGE PROMPT TEXT]
-        Title: [TITLE]
-        Keywords: [kw1, kw2, ...]
-        Category: [CATEGORY]
-
-    Args:
-        block: Raw text of one numbered item (number prefix removed).
-
-    Returns:
-        dict with keys: prompt (str), title (str), keywords (list[str]),
-        category (str).
-    """
-    # Split on labelled lines to extract metadata
-    title_match = re.search(r"(?m)^Title:\s*(.+)$", block)
-    keywords_match = re.search(r"(?m)^Keywords:\s*(.+)$", block)
-    category_match = re.search(r"(?m)^Category:\s*(.+)$", block)
-
-    title = title_match.group(1).strip() if title_match else ""
-    keywords_raw = keywords_match.group(1).strip() if keywords_match else ""
-    category = category_match.group(1).strip() if category_match else ""
-
-    # Keywords: split by ", " (or fall back to "," for robustness)
-    if ", " in keywords_raw:
-        keywords = [k.strip() for k in keywords_raw.split(", ") if k.strip()]
-    else:
-        keywords = [k.strip() for k in keywords_raw.split(",") if k.strip()]
-
-    # Prompt: everything before the first labelled line (Title:/Keywords:/Category:)
-    first_label = re.search(r"(?m)^(?:Title|Keywords|Category):", block)
-    prompt = block[: first_label.start()].strip() if first_label else block.strip()
-
-    return {
-        "prompt": prompt,
-        "title": title,
-        "keywords": keywords,
-        "category": category,
-    }
-
-
 def parse_prompts(raw_text: str) -> list[dict]:
     """
-    Parse Claude's numbered-list output into exactly 10 structured dicts.
+    Extract and validate the JSON array from Claude's generation response.
 
-    Each dict contains: prompt (str), title (str), keywords (list[str]),
-    category (str).
+    Claude is instructed to output raw JSON only, but may wrap it in a
+    ```json ... ``` code fence. This function strips the fence if present,
+    parses the JSON, and validates that exactly 10 items are returned with
+    the required keys.
 
     Args:
         raw_text: The full text returned by Claude for the generation turn.
 
     Returns:
-        List of 10 dicts.
+        List of 10 dicts, each with keys: prompt, title, keywords, category.
 
     Raises:
-        ValueError: If the number of extracted items is not exactly 10.
+        ValueError: If JSON cannot be parsed or item count is not exactly 10.
     """
     if not raw_text or not raw_text.strip():
+        raise ValueError("Claude returned an empty response for the generation turn.")
+
+    text = raw_text.strip()
+
+    # Strip ```json ... ``` or ``` ... ``` code fence if present
+    fence_match = re.search(r"```(?:json)?\s*([\s\S]+?)\s*```", text)
+    if fence_match:
+        text = fence_match.group(1).strip()
+
+    # Find the JSON array (starts with '[')
+    array_start = text.find("[")
+    array_end = text.rfind("]")
+    if array_start == -1 or array_end == -1:
         raise ValueError(
-            f"Expected 10 prompts, extracted 0. Raw output (first 500 chars): {raw_text[:500]}"
+            f"No JSON array found in Claude response. "
+            f"First 500 chars: {raw_text[:500]}"
+        )
+    text = text[array_start: array_end + 1]
+
+    try:
+        items = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"JSON parse error: {exc}. First 500 chars: {raw_text[:500]}"
+        ) from exc
+
+    if not isinstance(items, list) or len(items) != 10:
+        raise ValueError(
+            f"Expected JSON array of 10 items, got {len(items) if isinstance(items, list) else type(items).__name__}."
         )
 
-    # Split into numbered blocks using the pattern: start-of-line digit(s) followed by ". "
-    # Use a lookahead so the delimiter is not consumed.
-    parts = re.split(r"(?m)(?=^\s*\d+\.\s)", raw_text.strip())
-    # Filter out empty / whitespace-only splits
-    parts = [p for p in parts if p.strip()]
+    required_keys = {"prompt", "title", "keywords", "category"}
+    for i, item in enumerate(items):
+        missing = required_keys - set(item.keys())
+        if missing:
+            raise ValueError(f"Item {i + 1} missing keys: {missing}")
+        if not isinstance(item["keywords"], list):
+            raise ValueError(f"Item {i + 1} 'keywords' must be a JSON array, got {type(item['keywords']).__name__}")
 
-    results = []
-    for part in parts:
-        # Strip the leading "N. " numbering from the block
-        block = re.sub(r"^\s*\d+\.\s*", "", part, count=1)
-        if block.strip():
-            results.append(parse_prompt_with_title(block))
-
-    if len(results) != 10:
-        raise ValueError(
-            f"Expected 10 prompts, extracted {len(results)}. "
-            f"Raw output (first 500 chars): {raw_text[:500]}"
-        )
-
-    return results
+    return items
 
 
 async def run_research(

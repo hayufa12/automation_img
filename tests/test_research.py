@@ -4,9 +4,10 @@ tests/test_research.py
 Unit tests for backend/services/research.py.
 
 Tests cover:
-  - parse_prompts: extraction of 10 structured dicts from Claude-formatted output
+  - parse_prompts: extract and validate JSON array from Claude response
   - run_research: orchestration, idempotency guard, state/CSV persistence
 """
+import json
 import pytest
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -19,24 +20,27 @@ from backend.state import PipelineState, PromptRecord
 # ---------------------------------------------------------------------------
 
 
-def _make_prompt_block(n: int) -> str:
-    """Return a single well-formatted numbered prompt block."""
-    keywords = ", ".join(f"keyword{i}" for i in range(1, 51))  # exactly 50
-    return (
-        f"{n}. A 16:9 landscape photograph of a serene mountain lake captured with "
-        f"Canon EOS R5, 24-70mm f/2.8 lens, golden hour lighting, no visible human "
-        f"faces, at Rocky Mountain National Park, featuring clear still water and "
-        f"pine trees reflected in the surface\n"
-        f"Title: Professional Stock Photo Title {n}\n"
-        f"Keywords: {keywords}\n"
-        f"Category: Nature"
-    )
+def _make_prompt_item(n: int) -> dict:
+    """Return a single well-formed prompt dict as Claude would output."""
+    return {
+        "prompt": (
+            f"Wide-angle shot, 16:9 landscape orientation, no visible human faces, "
+            f"Canon EOS R5, 24-70mm f/2.8, golden hour lighting, scene {n}"
+        ),
+        "title": f"Professional Stock Photo Title {n}",
+        "keywords": [f"keyword{i}" for i in range(1, 51)],  # exactly 50
+        "category": "Nature",
+    }
 
 
-def sample_claude_output() -> str:
-    """Return a realistic Claude-formatted string with exactly 10 numbered prompts."""
-    blocks = [_make_prompt_block(i) for i in range(1, 11)]
-    return "\n\n".join(blocks)
+def sample_claude_json() -> str:
+    """Return a JSON string with exactly 10 prompt objects (as Claude would output)."""
+    return json.dumps([_make_prompt_item(i) for i in range(1, 11)])
+
+
+def sample_claude_json_fenced() -> str:
+    """Return the same JSON wrapped in a ```json code fence."""
+    return f"```json\n{sample_claude_json()}\n```"
 
 
 @pytest.fixture
@@ -51,20 +55,28 @@ def mock_page() -> MagicMock:
 
 
 def test_parse_prompts_ten_items():
-    """Given a well-formatted 10-entry response, returns list of 10 dicts."""
+    """Given a valid JSON array with 10 items, returns list of 10 dicts."""
     from backend.services.research import parse_prompts
 
-    result = parse_prompts(sample_claude_output())
+    result = parse_prompts(sample_claude_json())
+    assert len(result) == 10
+
+
+def test_parse_prompts_accepts_code_fence():
+    """parse_prompts strips ```json ... ``` code fences before parsing."""
+    from backend.services.research import parse_prompts
+
+    result = parse_prompts(sample_claude_json_fenced())
     assert len(result) == 10
 
 
 def test_parse_prompts_wrong_count():
-    """Given only 5 numbered items, raises ValueError with 'Expected 10 prompts'."""
+    """Given a JSON array with only 5 items, raises ValueError."""
     from backend.services.research import parse_prompts
 
-    five_blocks = "\n\n".join(_make_prompt_block(i) for i in range(1, 6))
-    with pytest.raises(ValueError, match="Expected 10 prompts"):
-        parse_prompts(five_blocks)
+    five_items = json.dumps([_make_prompt_item(i) for i in range(1, 6)])
+    with pytest.raises(ValueError, match="Expected JSON array of 10"):
+        parse_prompts(five_items)
 
 
 def test_parse_prompts_empty_text():
@@ -79,7 +91,7 @@ def test_parse_prompt_fields_present():
     """Each parsed dict contains non-empty prompt, title, keywords (list), category."""
     from backend.services.research import parse_prompts
 
-    result = parse_prompts(sample_claude_output())
+    result = parse_prompts(sample_claude_json())
     for item in result:
         assert item["prompt"].strip(), "prompt must be non-empty"
         assert item["title"].strip(), "title must be non-empty"
@@ -89,14 +101,22 @@ def test_parse_prompt_fields_present():
 
 
 def test_parse_prompt_keywords_count():
-    """Each parsed dict has exactly 50 keywords in the keywords list."""
+    """Each parsed dict has exactly 50 keywords."""
     from backend.services.research import parse_prompts
 
-    result = parse_prompts(sample_claude_output())
+    result = parse_prompts(sample_claude_json())
     for i, item in enumerate(result):
         assert len(item["keywords"]) == 50, (
             f"Prompt {i + 1}: expected 50 keywords, got {len(item['keywords'])}"
         )
+
+
+def test_parse_prompts_invalid_json():
+    """Given invalid JSON (valid brackets, bad content), raises ValueError."""
+    from backend.services.research import parse_prompts
+
+    with pytest.raises(ValueError, match="JSON parse error"):
+        parse_prompts("[not: valid json]")
 
 
 # ---------------------------------------------------------------------------
@@ -109,7 +129,6 @@ async def test_run_research_skips_when_state_exists(mock_page):
     """When read_state returns a PipelineState with 10 prompts, no Claude calls are made."""
     from backend.services.research import run_research
 
-    # Build a minimal 10-prompt PipelineState
     existing_prompts = [
         PromptRecord(
             index=i,
@@ -125,7 +144,7 @@ async def test_run_research_skips_when_state_exists(mock_page):
         prompts=existing_prompts,
     )
 
-    with patch("backend.services.research.read_state", return_value=existing_state) as mock_read, \
+    with patch("backend.services.research.read_state", return_value=existing_state), \
          patch("backend.services.research.submit_message", new_callable=AsyncMock) as mock_submit:
 
         result = await run_research(mock_page, "test", "nature", Path("/tmp/out"))
@@ -146,8 +165,7 @@ async def test_run_research_calls_claude_twice(mock_page):
          patch("backend.services.research.wait_for_streaming_complete", new_callable=AsyncMock), \
          patch("backend.services.research.extract_last_response", new_callable=AsyncMock) as mock_extract:
 
-        # Second call to extract_last_response returns the full sample output
-        mock_extract.side_effect = ["research analysis text", sample_claude_output()]
+        mock_extract.side_effect = ["research analysis text", sample_claude_json()]
 
         await run_research(mock_page, "sunset", "nature", Path("/tmp/out"))
 
@@ -166,7 +184,7 @@ async def test_run_research_writes_state_and_csv(mock_page):
          patch("backend.services.research.wait_for_streaming_complete", new_callable=AsyncMock), \
          patch("backend.services.research.extract_last_response", new_callable=AsyncMock) as mock_extract:
 
-        mock_extract.side_effect = ["research analysis text", sample_claude_output()]
+        mock_extract.side_effect = ["research analysis text", sample_claude_json()]
 
         await run_research(mock_page, "sunset", "nature", Path("/tmp/out"))
 
