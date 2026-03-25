@@ -13,7 +13,7 @@ Five phases build the pipeline in strict dependency order: prove CDP and browser
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - Project scaffolding, Chrome CDP connection, tab discovery, and download behavior validation
-- [x] **Phase 2: Claude Automation** - Research and prompt generation via Claude.ai tab, JSON state persistence for pipeline resume (completed 2026-03-25)
+- [ ] **Phase 2: Claude Automation** - Two-turn web research + prompt generation via Claude.ai tab, JSON state persistence for pipeline resume (replanning in progress 2026-03-26)
 - [ ] **Phase 3: Flow Automation and File Processing** - Image generation via Flow tab, download, PNG-to-JPG conversion, and output organization
 - [ ] **Phase 4: Pipeline Orchestration and Backend** - Full run orchestrator, FastAPI API with SSE, run management, and abort/cancel
 - [ ] **Phase 5: Dashboard** - React/Next.js dashboard with run trigger, live status log, prompt preview, output listing, and settings
@@ -35,20 +35,20 @@ Plans:
 - [x] 01-02-PLAN.md — Implement CDP connection, tab discovery, status endpoint, all tests green
 
 ### Phase 2: Claude Automation
-**Goal**: The system can drive the Claude.ai tab to produce exactly 10 research-informed image prompts, a metadata CSV structure, and a persisted JSON state file — ready to hand off to image generation
+**Goal**: The system can drive the Claude.ai tab to produce exactly 10 research-informed image prompts via a two-turn web research conversation, a metadata CSV structure, and a persisted JSON state file — ready to hand off to image generation
 **Depends on**: Phase 1
 **Requirements**: RSCH-01, RSCH-02, RSCH-03, RSCH-04, RSCH-05
 **Success Criteria** (what must be TRUE):
-  1. After submitting a niche research prompt, the system waits for Claude's full streaming response before reading — no partial extractions
-  2. The system extracts exactly 10 image prompts from Claude's output; each prompt includes 16:9 landscape orientation, no visible faces, camera model, shot type, lens, lighting, place, subjects, and objects
+  1. After submitting a niche research prompt (Turn 1), the system waits for Claude's full streaming response before submitting the generation prompt (Turn 2) — no partial reads between turns
+  2. The system extracts exactly 10 image prompts from Claude's Turn 2 output; each prompt includes 16:9 landscape orientation, no visible faces, camera model, shot type, lens, lighting, place, subjects, and objects
   3. Each prompt is paired with an Adobe Stock standard title that will become the filename
   4. A metadata CSV structure is generated with Filename (.jpg), Title, Keywords (exactly 50), Category, and Releases (empty) columns
   5. A JSON state file containing all 10 prompts and CSV data is written to disk before image generation begins; a re-run after interruption reads this file and does not call Claude again
-**Plans:** 3/3 plans complete
+**Plans:** 3 plans
 Plans:
-- [ ] 02-01-PLAN.md — Selector discovery script, selectors.py constants, claude_chat.py with submit/wait/extract
-- [x] 02-02-PLAN.md — Pydantic state models, JSON persistence, CSV generation, filename sanitization
-- [ ] 02-03-PLAN.md — Prompt templates, research service orchestrator, prompt parsing, wiring
+- [ ] 02-01-PLAN.md — Two-turn prompt templates (build_research_prompt, build_generation_prompt), remove Prompt from CSV fieldnames, fix test_state.py header assertion
+- [ ] 02-02-PLAN.md — Update run_research to two-turn flow with style and elements parameters
+- [ ] 02-03-PLAN.md — Update test_research.py for two-turn mocks, add research feed-through test, wire STYLE/ELEMENTS into test_live.py
 
 ### Phase 3: Flow Automation and File Processing
 **Goal**: The system can submit each of the 10 prompts to Flow, wait for generation, download the 2k image, convert it, rename it, and place it in the correct output folder — producing a complete set of 10 named JPGs and a metadata CSV
@@ -94,7 +94,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete | 2026-03-25 |
-| 2. Claude Automation | 3/3 | Complete   | 2026-03-25 |
+| 2. Claude Automation | 0/3 | Replanning | - |
 | 3. Flow Automation and File Processing | 0/TBD | Not started | - |
 | 4. Pipeline Orchestration and Backend | 0/TBD | Not started | - |
 | 5. Dashboard | 0/TBD | Not started | - |
