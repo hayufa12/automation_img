@@ -30,6 +30,8 @@ def mock_page() -> MagicMock:
     locator_mock.fill = AsyncMock()
     locator_mock.press = AsyncMock()
     locator_mock.all_inner_texts = AsyncMock()
+    # .last returns the same mock so wait_for chaining works
+    locator_mock.last = locator_mock
 
     page.locator = MagicMock(return_value=locator_mock)
     page.wait_for_function = AsyncMock()
@@ -84,25 +86,23 @@ async def test_submit_message_waits_for_visible():
 
 @pytest.mark.asyncio
 async def test_wait_for_streaming_complete_both_signals():
-    """wait_for_streaming_complete waits for stop button visible then hidden, then settles."""
+    """wait_for_streaming_complete waits for response attached then text stability."""
     page = mock_page()
     locator = page.locator.return_value
 
     await wait_for_streaming_complete(page)
 
-    # wait_for called twice: visible (generation started) then hidden (generation done)
-    assert locator.wait_for.await_count == 2
-    calls = locator.wait_for.call_args_list
-    assert calls[0].kwargs["state"] == "visible"
-    assert calls[1].kwargs["state"] == "hidden"
-    assert calls[1].kwargs["timeout"] == 120_000
-    # Fixed settle delay called after stop button hides
-    page.wait_for_timeout.assert_awaited_once_with(1500)
+    # Signal 1: response element attached
+    locator.wait_for.assert_awaited_once_with(state="attached", timeout=30_000)
+    # Signal 2: text stability via wait_for_function
+    page.wait_for_function.assert_awaited_once()
+    _, kwargs = page.wait_for_function.call_args
+    assert kwargs.get("polling") == 500
 
 
 @pytest.mark.asyncio
 async def test_wait_for_streaming_complete_timeout():
-    """wait_for_streaming_complete lets TimeoutError from locator.wait_for propagate."""
+    """wait_for_streaming_complete lets TimeoutError from wait_for propagate."""
     page = mock_page()
     locator = page.locator.return_value
     locator.wait_for = AsyncMock(side_effect=PlaywrightTimeoutError("timed out"))

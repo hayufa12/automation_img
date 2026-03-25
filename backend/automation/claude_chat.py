@@ -15,7 +15,6 @@ from playwright.async_api import Page
 
 from backend.automation.selectors import (
     CLAUDE_INPUT_SELECTOR,
-    CLAUDE_STOP_BUTTON_SELECTOR,
     CLAUDE_RESPONSE_SELECTOR,
 )
 
@@ -69,16 +68,32 @@ async def wait_for_streaming_complete(
         playwright.async_api.TimeoutError: Propagates naturally if
             *timeout_ms* elapses without both signals firing.
     """
-    stop_btn = page.locator(CLAUDE_STOP_BUTTON_SELECTOR)
+    # Signal 1: wait for a response element to appear (generation started)
+    await page.locator(CLAUDE_RESPONSE_SELECTOR).last.wait_for(
+        state="attached", timeout=30_000
+    )
 
-    # Signal 1a: stop button appears — confirms generation actually started
-    await stop_btn.wait_for(state="visible", timeout=30_000)
-
-    # Signal 1b: stop button disappears — streaming has ended
-    await stop_btn.wait_for(state="hidden", timeout=timeout_ms)
-
-    # Signal 2: fixed DOM-settle delay (response elements render after stop button hides)
-    await page.wait_for_timeout(stability_ms)
+    # Signal 2: wait for response text length to be stable for stability_ms
+    # (streaming complete = text stops changing)
+    await page.wait_for_function(
+        """
+        ({selector, stabilityMs}) => {
+            const els = document.querySelectorAll(selector);
+            if (!els.length) return false;
+            const text = els[els.length - 1].innerText;
+            if (text.length < 10) return false;  // not yet rendered
+            if (window._gsdPrevLen !== text.length) {
+                window._gsdPrevLen = text.length;
+                window._gsdStableAt = Date.now();
+                return false;
+            }
+            return (Date.now() - window._gsdStableAt) >= stabilityMs;
+        }
+        """,
+        arg={"selector": CLAUDE_RESPONSE_SELECTOR, "stabilityMs": stability_ms},
+        timeout=timeout_ms,
+        polling=500,
+    )
 
 
 async def extract_last_response(page: Page) -> str:
