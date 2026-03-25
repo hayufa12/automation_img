@@ -44,7 +44,7 @@ Plans:
   3. Each prompt is paired with an Adobe Stock standard title that will become the filename
   4. A metadata CSV structure is generated with Filename (.jpg), Title, Keywords (exactly 50), Category, and Releases (empty) columns
   5. A JSON state file containing all 10 prompts and CSV data is written to disk before image generation begins; a re-run after interruption reads this file and does not call Claude again
-**Plans:** 3 plans
+**Plans:** 2/3 plans executed
 Plans:
 - [ ] 02-01-PLAN.md — Selector discovery script, selectors.py constants, claude_chat.py with submit/wait/extract
 - [x] 02-02-PLAN.md — Pydantic state models, JSON persistence, CSV generation, filename sanitization
@@ -94,7 +94,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete | 2026-03-25 |
-| 2. Claude Automation | 1/3 | In progress | - |
+| 2. Claude Automation | 2/3 | In Progress|  |
 | 3. Flow Automation and File Processing | 0/TBD | Not started | - |
 | 4. Pipeline Orchestration and Backend | 0/TBD | Not started | - |
 | 5. Dashboard | 0/TBD | Not started | - |

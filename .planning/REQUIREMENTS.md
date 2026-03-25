@@ -14,7 +14,7 @@
 
 ### Research & Prompt Generation
 
-- [ ] **RSCH-01**: System submits a niche research prompt to the open Claude.ai tab and waits for streaming to fully complete before reading the response
+- [x] **RSCH-01**: System submits a niche research prompt to the open Claude.ai tab and waits for streaming to fully complete before reading the response
 - [ ] **RSCH-02**: System submits a prompt-generation request to Claude.ai and extracts exactly 10 image prompts, each with a high-selling Adobe Stock standard title as the filename
 - [ ] **RSCH-03**: Each generated prompt specifies 16:9 landscape orientation, no visible faces, camera model, shot type, lens, lighting, place, subjects, and objects
 - [x] **RSCH-04**: System generates a metadata CSV with columns: Filename (.jpg), Title, Keywords (exactly 50), Category, Releases (empty)
@@ -100,7 +100,7 @@
 | SETUP-02 | Phase 1 | Complete (01-02) |
 | SETUP-03 | Phase 1 | Complete (01-02) |
 | SETUP-04 | Phase 1 | Complete (01-02) |
-| RSCH-01 | Phase 2 | Pending |
+| RSCH-01 | Phase 2 | Complete |
 | RSCH-02 | Phase 2 | Pending |
 | RSCH-03 | Phase 2 | Pending |
 | RSCH-04 | Phase 2 | Complete |

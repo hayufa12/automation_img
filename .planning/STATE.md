@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-claude-automation/02-02-PLAN.md
-last_updated: "2026-03-25T05:13:00Z"
+stopped_at: "Checkpoint: 02-claude-automation/02-01 Task 2 — awaiting human action (run discover_selectors.py against live Chrome)"
+last_updated: "2026-03-25T05:14:49.445Z"
 last_activity: 2026-03-25 — Plan 02-02 executed (Pydantic state models, JSON roundtrip, Adobe Stock CSV, sanitize_filename, 10 tests green)
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 5
+  completed_plans: 4
   percent: 40
 ---
 
@@ -51,6 +51,7 @@ Progress: [████░░░░░░] 40% (Phase 1 complete, Phase 2 in pro
 - Trend: faster
 
 *Updated after each plan completion*
+| Phase 02-claude-automation P01 | 8 | 1 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,9 @@ Recent decisions affecting current work:
 - [02-02]: ADOBE_STOCK_FIELDNAMES as module-level constant — single change point if Adobe changes CSV spec
 - [02-02]: bare except Exception in read_state — catches both json.JSONDecodeError and Pydantic ValidationError, returns None for both
 - [02-02]: sanitize_filename uses set-membership comprehension over re.sub — avoids regex import for simple character-filter
+- [Phase 02-01]: Selector constants in selectors.py (not inline) — single change point when Claude.ai updates UI
+- [Phase 02-01]: Two-signal streaming detection: stop button hidden + text stability poll — never read before both fire
+- [Phase 02-01]: locator.click() before locator.fill() for ProseMirror explicit focus (confirmed workaround)
 
 ### Pending Todos
 
@@ -85,6 +89,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-25T05:13:00Z
-Stopped at: Completed 02-claude-automation/02-02-PLAN.md
-Resume file: .planning/phases/02-claude-automation/ (next plan in phase)
+Last session: 2026-03-25T05:14:49.442Z
+Stopped at: Checkpoint: 02-claude-automation/02-01 Task 2 — awaiting human action (run discover_selectors.py against live Chrome)
+Resume file: None
