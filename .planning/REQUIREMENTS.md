@@ -7,7 +7,7 @@
 
 ### Setup & Connection
 
-- [ ] **SETUP-01**: User can configure Chrome debug port in a settings panel (no code edits required)
+- [x] **SETUP-01**: User can configure Chrome debug port in a settings panel (no code edits required)
 - [ ] **SETUP-02**: System connects to a running Chrome instance via CDP (`--remote-debugging-port=9222`)
 - [ ] **SETUP-03**: System discovers the Claude.ai tab and Flow by Google tab by URL (not by index)
 - [ ] **SETUP-04**: System displays a clear error message if Chrome is not running or tabs are not found
@@ -96,7 +96,7 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SETUP-01 | Phase 1 | Pending |
+| SETUP-01 | Phase 1 | Complete (01-01) |
 | SETUP-02 | Phase 1 | Pending |
 | SETUP-03 | Phase 1 | Pending |
 | SETUP-04 | Phase 1 | Pending |

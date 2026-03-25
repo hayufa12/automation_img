@@ -31,7 +31,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. A test script can route a CDP-triggered download to a specified output directory using `Page.setDownloadBehavior` — download lands in the right place
 **Plans:** 2 plans
 Plans:
-- [ ] 01-01-PLAN.md — Scaffold monorepo, config, test infrastructure, Chrome launcher
+- [x] 01-01-PLAN.md — Scaffold monorepo, config, test infrastructure, Chrome launcher
 - [ ] 01-02-PLAN.md — Implement CDP connection, tab discovery, status endpoint, all tests green
 
 ### Phase 2: Claude Automation
@@ -89,7 +89,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/2 | Planning complete | - |
+| 1. Foundation | 1/2 | In progress | - |
 | 2. Claude Automation | 0/TBD | Not started | - |
 | 3. Flow Automation and File Processing | 0/TBD | Not started | - |
 | 4. Pipeline Orchestration and Backend | 0/TBD | Not started | - |
