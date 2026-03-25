@@ -12,7 +12,7 @@ Five phases build the pipeline in strict dependency order: prove CDP and browser
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation** - Project scaffolding, Chrome CDP connection, tab discovery, and download behavior validation
+- [x] **Phase 1: Foundation** - Project scaffolding, Chrome CDP connection, tab discovery, and download behavior validation
 - [ ] **Phase 2: Claude Automation** - Research and prompt generation via Claude.ai tab, JSON state persistence for pipeline resume
 - [ ] **Phase 3: Flow Automation and File Processing** - Image generation via Flow tab, download, PNG-to-JPG conversion, and output organization
 - [ ] **Phase 4: Pipeline Orchestration and Backend** - Full run orchestrator, FastAPI API with SSE, run management, and abort/cancel
@@ -32,7 +32,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 2 plans
 Plans:
 - [x] 01-01-PLAN.md — Scaffold monorepo, config, test infrastructure, Chrome launcher
-- [ ] 01-02-PLAN.md — Implement CDP connection, tab discovery, status endpoint, all tests green
+- [x] 01-02-PLAN.md — Implement CDP connection, tab discovery, status endpoint, all tests green
 
 ### Phase 2: Claude Automation
 **Goal**: The system can drive the Claude.ai tab to produce exactly 10 research-informed image prompts, a metadata CSV structure, and a persisted JSON state file — ready to hand off to image generation
@@ -89,7 +89,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 1/2 | In progress | - |
+| 1. Foundation | 2/2 | Complete | 2026-03-25 |
 | 2. Claude Automation | 0/TBD | Not started | - |
 | 3. Flow Automation and File Processing | 0/TBD | Not started | - |
 | 4. Pipeline Orchestration and Backend | 0/TBD | Not started | - |
