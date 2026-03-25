@@ -25,7 +25,7 @@ def test_find_tab_by_url_returns_matching_page():
     mock_page_claude = MagicMock()
     mock_page_claude.url = "https://claude.ai/chat/abc123"
     mock_page_flow = MagicMock()
-    mock_page_flow.url = "https://flow.google.com/generate"
+    mock_page_flow.url = "https://labs.google/fx/tools/flow"
     mock_context.pages = [mock_page_claude, mock_page_flow]
 
     result = find_tab_by_url(mock_context, "claude.ai")

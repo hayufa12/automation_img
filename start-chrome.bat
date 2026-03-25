@@ -19,7 +19,7 @@ start "" %CHROME_EXE% ^
     --user-data-dir="%USER_DATA_DIR%" ^
     --no-first-run ^
     --no-default-browser-check ^
-    "https://claude.ai" ^
-    "https://flow.google.com"
+    "https://claude.ai/new?incognito" ^
+    "https://labs.google/fx/tools/flow"
 
 echo Chrome launched. Open the dashboard when both tabs have loaded.

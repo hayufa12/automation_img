@@ -17,7 +17,7 @@ async def chrome_status(settings: Annotated[Settings, Depends(get_settings)]):
         browser, context = await attach_to_chrome(settings.cdp_port)
         try:
             claude_tab = find_tab_by_url(context, "claude.ai")
-            flow_tab = find_tab_by_url(context, "flow.google")
+            flow_tab = find_tab_by_url(context, "labs.google/fx/tools/flow")
             tabs = {
                 "claude": claude_tab.url,
                 "flow": flow_tab.url
