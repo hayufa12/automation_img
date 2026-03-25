@@ -3,9 +3,8 @@ backend/services/research.py
 
 Research orchestration service.
 
-Orchestrates two sequential Claude.ai conversations:
-  Turn 1 — Niche research: identify 10 commercially viable scene concepts.
-  Turn 2 — Prompt generation: produce exactly 10 prompts as a JSON array.
+Sends a single prompt to Claude.ai that combines research and generation:
+Claude researches the topic internally and outputs a JSON array of 10 prompts.
 
 Exports:
     run_research   — async orchestration entry point
@@ -23,7 +22,7 @@ from backend.automation.claude_chat import (
     submit_message,
     wait_for_streaming_complete,
 )
-from backend.automation.prompts import build_generation_prompt, build_research_prompt
+from backend.automation.prompts import build_prompt
 from backend.state import (
     PipelineState,
     PromptRecord,
@@ -130,18 +129,12 @@ async def run_research(
     # Idempotency guard — skip Claude if 10 valid prompts already exist
     existing = read_state(output_dir)
     if existing is not None and len(existing.prompts) == 10:
-        logger.info("Existing state with 10 prompts found — skipping Claude calls.")
+        logger.info("Existing state with 10 prompts found — skipping Claude call.")
         return existing
 
-    # Turn 1: niche research
-    logger.info("Turn 1: submitting niche research prompt to Claude.")
-    await submit_message(page, build_research_prompt(topic, niche, notes))
-    await wait_for_streaming_complete(page)
-    research_text = await extract_last_response(page)
-
-    # Turn 2: prompt generation
-    logger.info("Turn 2: submitting prompt generation request to Claude.")
-    await submit_message(page, build_generation_prompt(topic, niche, research_text))
+    # Single turn: research + generation in one prompt
+    logger.info("Submitting research + generation prompt to Claude.")
+    await submit_message(page, build_prompt(topic, niche, notes))
     await wait_for_streaming_complete(page)
     generation_text = await extract_last_response(page)
 
