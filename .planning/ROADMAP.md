@@ -44,7 +44,11 @@ Plans:
   3. Each prompt is paired with an Adobe Stock standard title that will become the filename
   4. A metadata CSV structure is generated with Filename (.jpg), Title, Keywords (exactly 50), Category, and Releases (empty) columns
   5. A JSON state file containing all 10 prompts and CSV data is written to disk before image generation begins; a re-run after interruption reads this file and does not call Claude again
-**Plans**: TBD
+**Plans:** 3 plans
+Plans:
+- [ ] 02-01-PLAN.md — Selector discovery script, selectors.py constants, claude_chat.py with submit/wait/extract
+- [ ] 02-02-PLAN.md — Pydantic state models, JSON persistence, CSV generation, filename sanitization
+- [ ] 02-03-PLAN.md — Prompt templates, research service orchestrator, prompt parsing, wiring
 
 ### Phase 3: Flow Automation and File Processing
 **Goal**: The system can submit each of the 10 prompts to Flow, wait for generation, download the 2k image, convert it, rename it, and place it in the correct output folder — producing a complete set of 10 named JPGs and a metadata CSV
@@ -90,7 +94,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete | 2026-03-25 |
-| 2. Claude Automation | 0/TBD | Not started | - |
+| 2. Claude Automation | 0/3 | Not started | - |
 | 3. Flow Automation and File Processing | 0/TBD | Not started | - |
 | 4. Pipeline Orchestration and Backend | 0/TBD | Not started | - |
 | 5. Dashboard | 0/TBD | Not started | - |
