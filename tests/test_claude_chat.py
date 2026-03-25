@@ -44,20 +44,20 @@ def mock_page() -> MagicMock:
 
 
 @pytest.mark.asyncio
-async def test_submit_message_fills_and_clicks_send():
-    """submit_message calls fill() with the message then clicks the send button."""
+async def test_submit_message_fills_and_presses_enter():
+    """submit_message calls fill() with the message then presses Enter."""
     page = mock_page()
     locator = page.locator.return_value
 
     await submit_message(page, "Hello Claude")
 
     locator.fill.assert_awaited_once_with("Hello Claude")
-    locator.click.assert_awaited()
+    locator.press.assert_awaited_once_with("Enter")
 
 
 @pytest.mark.asyncio
 async def test_submit_message_waits_for_visible():
-    """submit_message calls wait_for(state='visible') on input before fill."""
+    """submit_message calls wait_for(state='visible', timeout=10000) before fill."""
     page = mock_page()
     locator = page.locator.return_value
     call_order: list[str] = []
@@ -73,9 +73,8 @@ async def test_submit_message_waits_for_visible():
 
     await submit_message(page, "test")
 
-    # wait_for called at least twice: once for input visible, once for send button visible
-    assert locator.wait_for.await_count >= 2
-    assert call_order[0] == "wait_for", "wait_for must be called before fill"
+    locator.wait_for.assert_awaited_once_with(state="visible", timeout=10_000)
+    assert call_order.index("wait_for") < call_order.index("fill")
 
 
 # ---------------------------------------------------------------------------

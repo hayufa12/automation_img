@@ -15,7 +15,6 @@ from playwright.async_api import Page
 
 from backend.automation.selectors import (
     CLAUDE_INPUT_SELECTOR,
-    CLAUDE_SEND_BUTTON_SELECTOR,
     CLAUDE_STOP_BUTTON_SELECTOR,
     CLAUDE_RESPONSE_SELECTOR,
 )
@@ -41,10 +40,7 @@ async def submit_message(page: Page, message: str) -> None:
     await input_el.wait_for(state="visible", timeout=10_000)
     await input_el.click()   # explicit focus for tiptap/ProseMirror
     await input_el.fill(message)
-    # Click the send button — more reliable than Enter on tiptap editors
-    send_btn = page.locator(CLAUDE_SEND_BUTTON_SELECTOR)
-    await send_btn.wait_for(state="visible", timeout=5_000)
-    await send_btn.click()
+    await input_el.press("Enter")
 
 
 async def wait_for_streaming_complete(
