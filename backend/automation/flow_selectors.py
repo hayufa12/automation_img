@@ -8,8 +8,13 @@
 #   2. python scripts/discover_flow_selectors.py
 #   3. Replace values below with confirmed values from live DOM output
 
-FLOW_INPUT_SELECTOR = '[aria-label="Editable text"]'
-# Verified 2026-03-27 — INPUT with aria-label="Editable text" in project gallery DOM
+FLOW_INPUT_SELECTOR = '[contenteditable="true"]'
+# Verified 2026-03-27 — contenteditable DIV is the prompt input ("What do you want to create?")
+# NOTE: [aria-label="Editable text"] targets the project TITLE field — do not use
+
+FLOW_SUBMIT_SELECTOR = 'button:has-text("arrow_forward")'
+# Verified 2026-03-27 — the → submit button next to the prompt input
+# Uses icon text "arrow_forward" to distinguish from the + Create button ("add_2\nCreate")
 
 FLOW_IMAGE_SELECTOR = 'img[alt="Generated image"]'
 # Verified 2026-03-27 — all generated images use alt="Generated image";

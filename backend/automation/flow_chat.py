@@ -17,6 +17,7 @@ from playwright.async_api import Page
 from backend.automation.flow_selectors import (
     FLOW_IMAGE_SELECTOR,
     FLOW_INPUT_SELECTOR,
+    FLOW_SUBMIT_SELECTOR,
     FLOW_DOTS_MENU_SELECTOR,
     FLOW_DOWNLOAD_OPTION_SELECTOR,
 )
@@ -38,7 +39,8 @@ async def submit_prompt(page: Page, prompt: str) -> None:
     await input_el.wait_for(state="visible", timeout=10_000)
     await input_el.click()
     await input_el.fill(prompt)
-    await input_el.press("Enter")
+    submit_btn = page.locator(FLOW_SUBMIT_SELECTOR)
+    await submit_btn.click()
 
 
 async def wait_for_new_image(
