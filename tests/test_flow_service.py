@@ -162,13 +162,12 @@ async def test_run_flow_retries_once_on_failure(tmp_path):
         call_counts["submit"] += 1
         if call_counts["submit"] == 1:
             raise RuntimeError("First attempt failed")
-        # Second call: append fake PNG so download poll resolves
-        fake_png = tmp_path / "fake.png"
-        fake_png.write_bytes(b"\x89PNG\r\n" + b"\x00" * 100)
-        fake_paths.append(fake_png)
+        # Second call succeeds — trigger_download will append the file
 
     async def fake_trigger(p):
-        pass  # path already added in submit side_effect for retry scenario
+        fake_png = tmp_path / f"fake_{len(fake_paths)}.png"
+        fake_png.write_bytes(b"\x89PNG\r\n" + b"\x00" * 100)
+        fake_paths.append(fake_png)
 
     def fake_process(png_path, record, output_dir):
         return output_dir / "fake.jpg"
@@ -185,7 +184,7 @@ async def test_run_flow_retries_once_on_failure(tmp_path):
         await run_flow(page, state, tmp_path)
 
     # submit_prompt was called for prompt 1 twice (first attempt fails, retry)
-    # then once each for prompts 2-10 → total >= 11
+    # then once each for prompts 2-10 → total == 11
     assert call_counts["submit"] >= 2
 
 
