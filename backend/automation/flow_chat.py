@@ -71,26 +71,24 @@ async def wait_for_new_image(
 
 async def trigger_download(page: Page) -> None:
     """
-    Hover the newest generated image, open its 3-dot menu, and click Download.
+    Click the newest generated image to open its action panel, then click Download.
+
+    Flow shows a direct Download button in the image action panel after clicking
+    the image — no hover/dots-menu indirection needed.
 
     Args:
         page: Playwright Page attached to the Flow by Google tab.
 
     Raises:
-        playwright.async_api.TimeoutError: If the dots menu or download option
-            does not appear within 5 seconds (selectors may need updating in
+        playwright.async_api.TimeoutError: If the Download button does not
+            appear within 5 seconds (selectors may need updating in
             flow_selectors.py).
     """
-    # Hover the most recent image to reveal the action menu
+    # Click the most recent image to open its action panel
     newest = page.locator(FLOW_IMAGE_SELECTOR).last
-    await newest.hover()
+    await newest.click()
 
-    # Wait for and click the 3-dot menu button
-    dots_menu = page.locator(FLOW_DOTS_MENU_SELECTOR)
-    await dots_menu.wait_for(state="visible", timeout=5_000)
-    await dots_menu.click()
-
-    # Wait for and click the Download option
+    # Wait for and click the Download button in the action panel
     download_option = page.locator(FLOW_DOWNLOAD_OPTION_SELECTOR)
     await download_option.wait_for(state="visible", timeout=5_000)
     await download_option.click()

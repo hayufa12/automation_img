@@ -8,14 +8,16 @@
 #   2. python scripts/discover_flow_selectors.py
 #   3. Replace values below with confirmed values from live DOM output
 
-FLOW_INPUT_SELECTOR = 'textarea'
-# Best guess — Flow likely uses a textarea or contenteditable div for chat input
+FLOW_INPUT_SELECTOR = '[aria-label="Editable text"]'
+# Verified 2026-03-27 — INPUT with aria-label="Editable text" in project gallery DOM
 
-FLOW_IMAGE_SELECTOR = 'img[src*="generated"]'
-# Best guess — generated images likely have a distinctive src pattern
+FLOW_IMAGE_SELECTOR = 'img[alt="Generated image"]'
+# Verified 2026-03-27 — all generated images use alt="Generated image";
+# src pattern: labs.google/fx/api/trpc/media.getMediaUrlRedirect?name=...
 
-FLOW_DOTS_MENU_SELECTOR = 'button[aria-label="More options"]'
-# Best guess — 3-dot menu button that appears on image hover
+FLOW_DOTS_MENU_SELECTOR = 'button:has-text("More options")'
+# Not used in trigger_download (direct Download button approach); kept for reference
 
-FLOW_DOWNLOAD_OPTION_SELECTOR = '[role="menuitem"]:has-text("Download")'
-# Best guess — download option inside the 3-dot dropdown menu
+FLOW_DOWNLOAD_OPTION_SELECTOR = 'button:has-text("Download")'
+# Verified 2026-03-27 — direct Download button in image action panel (class sc-a431b188-3);
+# appears after clicking the newest generated image
