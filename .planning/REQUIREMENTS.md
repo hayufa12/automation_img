@@ -25,8 +25,8 @@
 - [x] **IMGN-01**: System submits each prompt to the open Flow by Google tab with the Nano Banana Pro (or Nano Banana 2) model selected
 - [x] **IMGN-02**: System waits for image generation to complete using `wait_for_selector` on the download button (no fixed sleep)
 - [x] **IMGN-03**: System downloads the 2k upscaled image for each prompt via CDP `Page.setDownloadBehavior`
-- [ ] **IMGN-04**: System emits a progress event every ~15 seconds during generation so the dashboard does not appear frozen
-- [ ] **IMGN-05**: On re-run after partial failure, system detects already-completed prompts in the state file and skips them
+- [x] **IMGN-04**: System emits a progress event every ~15 seconds during generation so the dashboard does not appear frozen
+- [x] **IMGN-05**: On re-run after partial failure, system detects already-completed prompts in the state file and skips them
 
 ### File Processing
 
@@ -108,8 +108,8 @@
 | IMGN-01 | Phase 3 | Complete |
 | IMGN-02 | Phase 3 | Complete |
 | IMGN-03 | Phase 3 | Complete |
-| IMGN-04 | Phase 3 | Pending |
-| IMGN-05 | Phase 3 | Pending |
+| IMGN-04 | Phase 3 | Complete |
+| IMGN-05 | Phase 3 | Complete |
 | FILE-01 | Phase 3 | Complete |
 | FILE-02 | Phase 3 | Complete |
 | FILE-03 | Phase 3 | Complete |
