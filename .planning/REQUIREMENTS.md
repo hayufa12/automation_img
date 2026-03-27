@@ -30,11 +30,11 @@
 
 ### File Processing
 
-- [ ] **FILE-01**: System renames each downloaded image using the Adobe Stock standard title from the metadata CSV
-- [ ] **FILE-02**: System converts each image from PNG to JPG with RGBA→RGB conversion (Pillow, quality=95, subsampling=0)
-- [ ] **FILE-03**: System sanitizes filenames to remove characters invalid on Windows before writing any files
-- [ ] **FILE-04**: System organizes all output into `./output/{topic_slug}/` subfolders, one folder per pipeline run
-- [ ] **FILE-05**: System writes the metadata CSV to the same output subfolder as the images
+- [x] **FILE-01**: System renames each downloaded image using the Adobe Stock standard title from the metadata CSV
+- [x] **FILE-02**: System converts each image from PNG to JPG with RGBA→RGB conversion (Pillow, quality=95, subsampling=0)
+- [x] **FILE-03**: System sanitizes filenames to remove characters invalid on Windows before writing any files
+- [x] **FILE-04**: System organizes all output into `./output/{topic_slug}/` subfolders, one folder per pipeline run
+- [x] **FILE-05**: System writes the metadata CSV to the same output subfolder as the images
 
 ### Pipeline Orchestration
 
@@ -110,11 +110,11 @@
 | IMGN-03 | Phase 3 | Pending |
 | IMGN-04 | Phase 3 | Pending |
 | IMGN-05 | Phase 3 | Pending |
-| FILE-01 | Phase 3 | Pending |
-| FILE-02 | Phase 3 | Pending |
-| FILE-03 | Phase 3 | Pending |
-| FILE-04 | Phase 3 | Pending |
-| FILE-05 | Phase 3 | Pending |
+| FILE-01 | Phase 3 | Complete |
+| FILE-02 | Phase 3 | Complete |
+| FILE-03 | Phase 3 | Complete |
+| FILE-04 | Phase 3 | Complete |
+| FILE-05 | Phase 3 | Complete |
 | ORCH-01 | Phase 4 | Pending |
 | ORCH-02 | Phase 4 | Pending |
 | ORCH-03 | Phase 4 | Pending |
