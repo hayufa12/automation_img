@@ -90,10 +90,10 @@ async def _process_single_image(
     dl_count_before = len(downloaded_paths)
     await trigger_download(page, image_count_before)
 
-    deadline = asyncio.get_event_loop().time() + 30
+    deadline = asyncio.get_event_loop().time() + 60
     while len(downloaded_paths) <= dl_count_before:
         if asyncio.get_event_loop().time() > deadline:
-            raise TimeoutError("Download did not complete within 30 seconds")
+            raise TimeoutError("Download did not complete within 60 seconds")
         await asyncio.sleep(0.5)
 
     # Verify the file is real
