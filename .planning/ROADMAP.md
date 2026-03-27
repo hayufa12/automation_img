@@ -60,7 +60,11 @@ Plans:
   3. Filenames contain no characters invalid on Windows (no `\`, `/`, `:`, `*`, `?`, `"`, `<`, `>`, `|`)
   4. The metadata CSV is written to the same output subfolder as the images
   5. On a re-run after partial failure (some images already generated), the system skips already-completed prompts and resumes from where it left off
-**Plans**: TBD
+**Plans:** 3 plans
+Plans:
+- [ ] 03-01-PLAN.md — Flow selectors discovery, flow_selectors.py, flow_chat.py automation module + tests
+- [ ] 03-02-PLAN.md — File processing module (PNG-to-JPG conversion, renaming, output organization) + tests
+- [ ] 03-03-PLAN.md — run_flow orchestrator service (idempotency, retry, progress, CSV write) + live test script
 
 ### Phase 4: Pipeline Orchestration and Backend
 **Goal**: The complete pipeline runs end-to-end as a single API call — all stages are wired in sequence, status events stream out in real time, one-run-at-a-time is enforced, and the user can abort a run in progress
@@ -95,6 +99,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete | 2026-03-25 |
 | 2. Claude Automation | 0/3 | Replanning | - |
-| 3. Flow Automation and File Processing | 0/TBD | Not started | - |
+| 3. Flow Automation and File Processing | 0/3 | Planned | - |
 | 4. Pipeline Orchestration and Backend | 0/TBD | Not started | - |
 | 5. Dashboard | 0/TBD | Not started | - |
