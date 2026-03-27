@@ -88,7 +88,7 @@ async def _process_single_image(
 
     # Trigger download and wait for the file to land in downloaded_paths
     dl_count_before = len(downloaded_paths)
-    await trigger_download(page)
+    await trigger_download(page, image_count_before)
 
     deadline = asyncio.get_event_loop().time() + 30
     while len(downloaded_paths) <= dl_count_before:

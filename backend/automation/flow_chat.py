@@ -20,6 +20,7 @@ from backend.automation.flow_selectors import (
     FLOW_SUBMIT_SELECTOR,
     FLOW_DOTS_MENU_SELECTOR,
     FLOW_DOWNLOAD_OPTION_SELECTOR,
+    FLOW_2K_SELECTOR,
 )
 
 
@@ -71,26 +72,34 @@ async def wait_for_new_image(
     )
 
 
-async def trigger_download(page: Page) -> None:
+async def trigger_download(page: Page, image_count_before: int) -> None:
     """
-    Click the newest generated image to open its action panel, then click Download.
+    Click the newly generated image, then download it at 2K resolution.
 
-    Flow shows a direct Download button in the image action panel after clicking
-    the image — no hover/dots-menu indirection needed.
+    Flow opens an image detail view when you click an image, with a Download
+    button that reveals a resolution picker (1K / 2K / 4K). We always select 2K.
 
     Args:
-        page: Playwright Page attached to the Flow by Google tab.
+        page:               Playwright Page attached to the Flow by Google tab.
+        image_count_before: Number of images that existed before this prompt was
+                            submitted. Used to locate the newly generated image
+                            by index rather than relying on DOM order.
 
     Raises:
-        playwright.async_api.TimeoutError: If the Download button does not
-            appear within 5 seconds (selectors may need updating in
+        playwright.async_api.TimeoutError: If the Download button or 2K option
+            does not appear within 5 seconds (selectors may need updating in
             flow_selectors.py).
     """
-    # Click the most recent image to open its action panel
-    newest = page.locator(FLOW_IMAGE_SELECTOR).last
-    await newest.click()
+    # Click the newly generated image (at the index it was inserted)
+    new_image = page.locator(FLOW_IMAGE_SELECTOR).nth(image_count_before)
+    await new_image.click()
 
-    # Wait for and click the Download button in the action panel
-    download_option = page.locator(FLOW_DOWNLOAD_OPTION_SELECTOR)
-    await download_option.wait_for(state="visible", timeout=5_000)
-    await download_option.click()
+    # Click the Download button — opens 1K/2K/4K resolution picker
+    download_btn = page.locator(FLOW_DOWNLOAD_OPTION_SELECTOR)
+    await download_btn.wait_for(state="visible", timeout=5_000)
+    await download_btn.click()
+
+    # Select 2K Upscaled from the resolution picker
+    two_k = page.locator(FLOW_2K_SELECTOR)
+    await two_k.wait_for(state="visible", timeout=5_000)
+    await two_k.click()

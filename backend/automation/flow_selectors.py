@@ -24,5 +24,9 @@ FLOW_DOTS_MENU_SELECTOR = 'button:has-text("More options")'
 # Not used in trigger_download (direct Download button approach); kept for reference
 
 FLOW_DOWNLOAD_OPTION_SELECTOR = 'button:has-text("Download")'
-# Verified 2026-03-27 — direct Download button in image action panel (class sc-a431b188-3);
-# appears after clicking the newest generated image
+# Verified 2026-03-27 — Download button in image detail view (top-right);
+# clicking it opens a resolution picker (1K / 2K / 4K)
+
+FLOW_2K_SELECTOR = 'button:has-text("2K")'
+# Verified 2026-03-27 — 2K Upscaled option in the resolution picker;
+# "4K" does not contain "2K" so this selector is unambiguous
