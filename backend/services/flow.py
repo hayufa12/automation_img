@@ -103,7 +103,7 @@ async def _process_single_image(
     # Snapshot existing PNGs so we can detect the newly arrived file
     existing_pngs = set(output_dir.glob("*.png"))
     dl_count_before = len(downloaded_paths)
-    await trigger_download(page, image_count_before)
+    await trigger_download(page)
 
     # Wait for download — detected via either Playwright event or filesystem
     # (CDP-routed downloads land directly in output_dir without firing page.on("download"))

@@ -72,26 +72,24 @@ async def wait_for_new_image(
     )
 
 
-async def trigger_download(page: Page, image_count_before: int) -> None:
+async def trigger_download(page: Page) -> None:
     """
-    Click the newly generated image, then download it at 2K resolution.
+    Click the newest generated image, then download it at 2K resolution.
 
-    Flow opens an image detail view when you click an image, with a Download
-    button that reveals a resolution picker (1K / 2K / 4K). We always select 2K.
+    Flow displays images newest-first, so the target is always index 0.
+    Clicking opens an image detail view with a Download button that reveals
+    a resolution picker (1K / 2K / 4K). We always select 2K.
 
     Args:
-        page:               Playwright Page attached to the Flow by Google tab.
-        image_count_before: Number of images that existed before this prompt was
-                            submitted. Used to locate the newly generated image
-                            by index rather than relying on DOM order.
+        page: Playwright Page attached to the Flow by Google tab.
 
     Raises:
         playwright.async_api.TimeoutError: If the Download button or 2K option
             does not appear within 5 seconds (selectors may need updating in
             flow_selectors.py).
     """
-    # Click the newly generated image (at the index it was inserted)
-    new_image = page.locator(FLOW_IMAGE_SELECTOR).nth(image_count_before)
+    # Click the newest image — Flow displays newest first, so it's always at index 0
+    new_image = page.locator(FLOW_IMAGE_SELECTOR).first
     await new_image.click()
 
     # Click the Download button — opens 1K/2K/4K resolution picker
