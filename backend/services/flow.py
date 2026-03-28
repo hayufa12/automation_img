@@ -24,6 +24,17 @@ from backend.state import PipelineState, write_state, write_csv
 logger = logging.getLogger(__name__)
 
 
+async def _ensure_gallery_view(page: Page) -> None:
+    """
+    If the page has navigated into the image edit view (/edit/UUID), go back
+    to the project gallery so image counts and selectors work correctly.
+    """
+    if "/edit/" in page.url:
+        project_url = page.url.split("/edit/")[0]
+        await page.goto(project_url)
+        await page.wait_for_load_state("networkidle")
+
+
 async def _emit_progress_periodically(
     emit_fn: Callable,
     prompt_index: int,
@@ -80,24 +91,42 @@ async def _process_single_image(
         TimeoutError:   If the download file does not arrive within 30 s.
         RuntimeError:   If the downloaded file is empty or missing after landing.
     """
+    # Return to gallery if a previous attempt left the page on the edit view
+    await _ensure_gallery_view(page)
+
     # Snapshot image count before submitting so we know when the new one arrives
     image_count_before = await page.locator(FLOW_IMAGE_SELECTOR).count()
 
     await submit_prompt(page, record.prompt)
     await wait_for_new_image(page, image_count_before, timeout_ms=120_000)
 
-    # Trigger download and wait for the file to land in downloaded_paths
+    # Snapshot existing PNGs so we can detect the newly arrived file
+    existing_pngs = set(output_dir.glob("*.png"))
     dl_count_before = len(downloaded_paths)
     await trigger_download(page, image_count_before)
 
+    # Wait for download — detected via either Playwright event or filesystem
+    # (CDP-routed downloads land directly in output_dir without firing page.on("download"))
     deadline = asyncio.get_event_loop().time() + 60
-    while len(downloaded_paths) <= dl_count_before:
+    png_path: Path | None = None
+    while png_path is None:
         if asyncio.get_event_loop().time() > deadline:
             raise TimeoutError("Download did not complete within 60 seconds")
+        # Path 1: Playwright download event populated downloaded_paths
+        if len(downloaded_paths) > dl_count_before:
+            png_path = downloaded_paths[-1]
+            break
+        # Path 2: CDP-routed file appeared directly in output_dir
+        new_pngs = {
+            p for p in output_dir.glob("*.png")
+            if p not in existing_pngs and not p.name.endswith(".crdownload")
+        }
+        if new_pngs:
+            png_path = next(iter(new_pngs))
+            break
         await asyncio.sleep(0.5)
 
     # Verify the file is real
-    png_path = downloaded_paths[-1]
     if not png_path.exists() or png_path.stat().st_size == 0:
         raise RuntimeError("Downloaded file is empty or missing")
 

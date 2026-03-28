@@ -42,11 +42,26 @@ async def setup_download_routing(page: Page, output_dir: Path) -> list[Path]:
     """
     Route all downloads on the given page to output_dir.
     Returns a list that accumulates downloaded file paths.
-    Call once after finding the Flow tab, before triggering downloads.
+
+    Uses CDP Page.setDownloadBehavior so files land in output_dir even when
+    Playwright is attached to an existing Chrome instance (CDP mode), where
+    page.on("download") alone may not fire. Also registers the Playwright
+    download event as a secondary capture path.
     """
     output_dir.mkdir(parents=True, exist_ok=True)
     downloaded_paths: list[Path] = []
 
+    # Primary: CDP-level routing — forces Chrome to save to output_dir
+    try:
+        cdp = await page.context.new_cdp_session(page)
+        await cdp.send("Page.setDownloadBehavior", {
+            "behavior": "allow",
+            "downloadPath": str(output_dir.resolve()),
+        })
+    except Exception:
+        pass  # Best-effort; filesystem polling in flow.py handles detection
+
+    # Secondary: Playwright download event (works in non-CDP launches)
     async def handle_download(download: Download) -> None:
         dest = output_dir / download.suggested_filename
         await download.save_as(str(dest))

@@ -95,7 +95,8 @@ async def trigger_download(page: Page, image_count_before: int) -> None:
     await new_image.click()
 
     # Click the Download button — opens 1K/2K/4K resolution picker
-    download_btn = page.locator(FLOW_DOWNLOAD_OPTION_SELECTOR)
+    # Use .first to avoid strict-mode violation when edit toolbar also has a Download button
+    download_btn = page.locator(FLOW_DOWNLOAD_OPTION_SELECTOR).first
     await download_btn.wait_for(state="visible", timeout=5_000)
     await download_btn.click()
 
