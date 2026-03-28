@@ -1,4 +1,4 @@
-from playwright.async_api import async_playwright, Browser, BrowserContext, Page, Download
+from playwright.async_api import async_playwright, Browser, BrowserContext, Page
 from pathlib import Path
 
 
@@ -40,18 +40,17 @@ def find_tab_by_url(context: BrowserContext, url_fragment: str) -> Page:
 
 async def setup_download_routing(page: Page, output_dir: Path) -> list[Path]:
     """
-    Route all downloads on the given page to output_dir.
-    Returns a list that accumulates downloaded file paths.
+    Route all downloads on the given page to output_dir via CDP.
+    Returns an empty list (kept for API compatibility); actual download
+    detection is done by filesystem polling in flow.py.
 
-    Uses CDP Page.setDownloadBehavior so files land in output_dir even when
-    Playwright is attached to an existing Chrome instance (CDP mode), where
-    page.on("download") alone may not fire. Also registers the Playwright
-    download event as a secondary capture path.
+    page.on("download") is intentionally NOT used here: when Playwright is
+    attached to an existing Chrome instance via CDP, both CDP routing and
+    Playwright's save_as() would fire — save_as() overwrites the CDP-written
+    file with 0 bytes because the stream is already consumed.
     """
     output_dir.mkdir(parents=True, exist_ok=True)
-    downloaded_paths: list[Path] = []
 
-    # Primary: CDP-level routing — forces Chrome to save to output_dir
     try:
         cdp = await page.context.new_cdp_session(page)
         await cdp.send("Page.setDownloadBehavior", {
@@ -59,14 +58,6 @@ async def setup_download_routing(page: Page, output_dir: Path) -> list[Path]:
             "downloadPath": str(output_dir.resolve()),
         })
     except Exception:
-        pass  # Best-effort; filesystem polling in flow.py handles detection
+        pass  # Best-effort; filesystem polling still works via system Downloads folder
 
-    # Secondary: Playwright download event (works in non-CDP launches)
-    async def handle_download(download: Download) -> None:
-        dest = output_dir / download.suggested_filename
-        await download.save_as(str(dest))
-        await download.delete()
-        downloaded_paths.append(dest)
-
-    page.on("download", handle_download)
-    return downloaded_paths
+    return []
