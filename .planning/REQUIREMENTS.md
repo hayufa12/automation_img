@@ -38,10 +38,10 @@
 
 ### Pipeline Orchestration
 
-- [ ] **ORCH-01**: User can trigger a pipeline run by submitting topic, niche, and optional special requests from the dashboard
-- [ ] **ORCH-02**: System enforces one active run at a time (returns 409 if a run is already in progress)
-- [ ] **ORCH-03**: User can abort/cancel an in-progress run from the dashboard
-- [ ] **ORCH-04**: System streams real-time status events to the dashboard via SSE for every pipeline step
+- [x] **ORCH-01**: User can trigger a pipeline run by submitting topic, niche, and optional special requests from the dashboard
+- [x] **ORCH-02**: System enforces one active run at a time (returns 409 if a run is already in progress)
+- [x] **ORCH-03**: User can abort/cancel an in-progress run from the dashboard
+- [x] **ORCH-04**: System streams real-time status events to the dashboard via SSE for every pipeline step
 
 ### Dashboard
 
@@ -115,10 +115,10 @@
 | FILE-03 | Phase 3 | Complete |
 | FILE-04 | Phase 3 | Complete |
 | FILE-05 | Phase 3 | Complete |
-| ORCH-01 | Phase 4 | Pending |
-| ORCH-02 | Phase 4 | Pending |
-| ORCH-03 | Phase 4 | Pending |
-| ORCH-04 | Phase 4 | Pending |
+| ORCH-01 | Phase 4 | Complete |
+| ORCH-02 | Phase 4 | Complete |
+| ORCH-03 | Phase 4 | Complete |
+| ORCH-04 | Phase 4 | Complete |
 | DASH-01 | Phase 5 | Pending |
 | DASH-02 | Phase 5 | Pending |
 | DASH-03 | Phase 5 | Pending |

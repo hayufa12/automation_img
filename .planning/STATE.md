@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 4 context gathered
-last_updated: "2026-03-30T14:57:04.683Z"
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-04-01T16:08:50.718Z"
 last_activity: 2026-03-25 — Plan 02-03 executed (prompt templates, parse_prompts, run_research two-turn orchestration, 8 tests green, full suite 34/34)
 progress:
   total_phases: 5
   completed_phases: 3
-  total_plans: 8
-  completed_plans: 8
+  total_plans: 10
+  completed_plans: 9
   percent: 88
 ---
 
@@ -73,6 +73,7 @@ Progress: [█████░░░░░] 50% (Phase 1 complete, Phase 2 in pro
 | Phase 03-flow-automation-and-file-processing P02 | 5min | 1 tasks | 3 files |
 | Phase 03-flow-automation-and-file-processing P01 | 0min | 2 tasks | 4 files |
 | Phase 03-flow-automation-and-file-processing P03 | 9min | 2 tasks | 3 files |
+| Phase 04-pipeline-orchestration-and-backend P01 | 12min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -110,6 +111,9 @@ Recent decisions affecting current work:
 - [Phase 03-flow-automation-and-file-processing]: PLACEHOLDER comments in flow_selectors.py mark all 4 constants as unverified pending live DOM run
 - [Phase 03-flow-automation-and-file-processing]: download-poll uses asyncio.get_event_loop().time() + 30s deadline with 0.5s sleep — avoids asyncio.wait_for nesting complexity
 - [Phase 03-flow-automation-and-file-processing]: progress task created per attempt inside retry loop, cancelled in finally — ensures no leaked tasks on both success and failure
+- [Phase 04-pipeline-orchestration-and-backend]: asyncio.Lock held inside _execute_pipeline task (not in start_run endpoint) — endpoint must return immediately while pipeline runs in background
+- [Phase 04-pipeline-orchestration-and-backend]: make_emit_fn wraps run_flow plain-string emit into structured SSE JSON — avoids changing Phase 3 emit_fn calling convention
+- [Phase 04-pipeline-orchestration-and-backend]: cancel_event check placed after completed skip and before retry loop — cooperative: finish current image, then stop
 
 ### Pending Todos
 
@@ -123,6 +127,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-30T14:57:04.679Z
-Stopped at: Phase 4 context gathered
-Resume file: .planning/phases/04-pipeline-orchestration-and-backend/04-CONTEXT.md
+Last session: 2026-04-01T16:08:50.715Z
+Stopped at: Completed 04-01-PLAN.md
+Resume file: None

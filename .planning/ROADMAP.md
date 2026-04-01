@@ -75,7 +75,10 @@ Plans:
   2. A GET to `/api/run/{id}/stream` returns a live SSE stream with one event per pipeline step — a client connecting mid-run sees the current step and all subsequent steps
   3. Submitting a second run while one is in progress returns HTTP 409 with a clear message
   4. Sending a cancel request while a run is in progress stops the pipeline cleanly — no orphaned processes, no partial files left without the JSON state being updated
-**Plans**: TBD
+**Plans:** 1/2 plans executed
+Plans:
+- [ ] 04-01-PLAN.md — Run manager module, Pydantic models, cancel_event in run_flow, unit tests
+- [ ] 04-02-PLAN.md — FastAPI endpoints (POST /api/run, GET /api/run/{id}/stream, POST /api/run/{id}/cancel), HTTP tests
 
 ### Phase 5: Dashboard
 **Goal**: A user can open the web dashboard, configure Chrome settings once, submit a topic and see live pipeline progress, review and approve the 10 prompts before image generation, and download the metadata CSV when the run completes — all from the browser
@@ -100,5 +103,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Foundation | 2/2 | Complete | 2026-03-25 |
 | 2. Claude Automation | 0/3 | Replanning | - |
 | 3. Flow Automation and File Processing | 3/3 | Complete   | 2026-03-27 |
-| 4. Pipeline Orchestration and Backend | 0/TBD | Not started | - |
+| 4. Pipeline Orchestration and Backend | 1/2 | In Progress|  |
 | 5. Dashboard | 0/TBD | Not started | - |
