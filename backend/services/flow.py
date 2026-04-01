@@ -141,6 +141,7 @@ async def run_flow(
     state: PipelineState,
     output_dir: Path,
     emit_fn: Callable | None = None,
+    cancel_event: asyncio.Event | None = None,
 ) -> PipelineState:
     """
     Orchestrate image generation for all 10 prompts via Flow by Google.
@@ -152,12 +153,15 @@ async def run_flow(
     during each image generation wait.
     Persistence: write_state is called after each successful image; write_csv
     is called once after all prompts have been processed.
+    Cancellation: if cancel_event is set between images, the loop exits
+    cooperatively (current image completes fully before checking).
 
     Args:
-        page:       Playwright Page attached to the Flow by Google tab.
-        state:      PipelineState with 10 PromptRecord entries.
-        output_dir: Directory for JPG files, state.json, and metadata.csv.
-        emit_fn:    Optional callable(str) for progress messages.
+        page:         Playwright Page attached to the Flow by Google tab.
+        state:        PipelineState with 10 PromptRecord entries.
+        output_dir:   Directory for JPG files, state.json, and metadata.csv.
+        emit_fn:      Optional callable(str) for progress messages.
+        cancel_event: Optional asyncio.Event; when set, stops after current image.
 
     Returns:
         The mutated PipelineState (same object passed in).
@@ -177,6 +181,12 @@ async def run_flow(
                 "Prompt %d already completed — skipping.", record.index
             )
             continue
+
+        # Cooperative cancellation — finish current image, then stop
+        if cancel_event is not None and cancel_event.is_set():
+            completed_count = sum(1 for p in state.prompts if p.completed)
+            logger.info("Cancel requested after %d/10 images — stopping.", completed_count)
+            break
 
         for attempt in range(2):
             progress_task = asyncio.create_task(
