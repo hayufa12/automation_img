@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Foundation** - Project scaffolding, Chrome CDP connection, tab discovery, and download behavior validation
 - [ ] **Phase 2: Claude Automation** - Two-turn web research + prompt generation via Claude.ai tab, JSON state persistence for pipeline resume (replanning in progress 2026-03-26)
 - [x] **Phase 3: Flow Automation and File Processing** - Image generation via Flow tab, download, PNG-to-JPG conversion, and output organization (completed 2026-03-27)
-- [ ] **Phase 4: Pipeline Orchestration and Backend** - Full run orchestrator, FastAPI API with SSE, run management, and abort/cancel
+- [x] **Phase 4: Pipeline Orchestration and Backend** - Full run orchestrator, FastAPI API with SSE, run management, and abort/cancel (completed 2026-04-01)
 - [ ] **Phase 5: Dashboard** - React/Next.js dashboard with run trigger, live status log, prompt preview, output listing, and settings
 
 ## Phase Details
@@ -75,7 +75,7 @@ Plans:
   2. A GET to `/api/run/{id}/stream` returns a live SSE stream with one event per pipeline step — a client connecting mid-run sees the current step and all subsequent steps
   3. Submitting a second run while one is in progress returns HTTP 409 with a clear message
   4. Sending a cancel request while a run is in progress stops the pipeline cleanly — no orphaned processes, no partial files left without the JSON state being updated
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 Plans:
 - [ ] 04-01-PLAN.md — Run manager module, Pydantic models, cancel_event in run_flow, unit tests
 - [ ] 04-02-PLAN.md — FastAPI endpoints (POST /api/run, GET /api/run/{id}/stream, POST /api/run/{id}/cancel), HTTP tests
@@ -103,5 +103,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Foundation | 2/2 | Complete | 2026-03-25 |
 | 2. Claude Automation | 0/3 | Replanning | - |
 | 3. Flow Automation and File Processing | 3/3 | Complete   | 2026-03-27 |
-| 4. Pipeline Orchestration and Backend | 1/2 | In Progress|  |
+| 4. Pipeline Orchestration and Backend | 2/2 | Complete   | 2026-04-01 |
 | 5. Dashboard | 0/TBD | Not started | - |
