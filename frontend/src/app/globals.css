@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --color-terminal-bg: #0d1117;
+  --color-terminal-text: #c9d1d9;
+  --color-terminal-green: #3fb950;
+  --color-terminal-red: #f85149;
+  --color-terminal-amber: #d29922;
+  --color-terminal-dim: #6e7681;
+  --color-terminal-border: #30363d;
+  --color-terminal-input: #161b22;
+  --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, monospace;
+}
+
+html {
+  background-color: var(--color-terminal-bg);
+  color: var(--color-terminal-text);
+}
+
+body {
+  font-family: var(--font-mono);
+  min-height: 100vh;
+}
