@@ -9,6 +9,7 @@ Exports:
     RunRecord       — in-memory dataclass for a single pipeline run
     start_run       — creates a RunRecord and launches the background task
     cancel_run      — sets the cancel_event on the active run
+    approve_run     — sets the approval_event on the active run (resumes pipeline)
     get_active_run  — retrieve active RunRecord by run_id
     is_run_active   — check whether _run_lock is currently held
     format_sse_event — format a structured SSE wire-format string
@@ -48,7 +49,9 @@ class RunRecord:
     task: asyncio.Task | None
     queue: asyncio.Queue = field(default_factory=asyncio.Queue)
     cancel_event: asyncio.Event = field(default_factory=asyncio.Event)
+    approval_event: asyncio.Event = field(default_factory=asyncio.Event)
     current_step: str = ""
+    output_dir: str = ""
 
 
 # ---------------------------------------------------------------------------
@@ -161,6 +164,7 @@ async def _execute_pipeline(
     async with _run_lock:
         try:
             output_dir = Path(settings.output_dir) / topic.lower().replace(" ", "-")
+            record.output_dir = str(output_dir)
 
             # Attach to Chrome
             browser, context = await attach_to_chrome(settings.cdp_port)
@@ -171,7 +175,15 @@ async def _execute_pipeline(
                 # Stage 1: Research
                 _emit(record, "research_started", "Research phase started — submitting to Claude")
                 state = await run_research(claude_page, topic, niche, output_dir, notes)
-                _emit(record, "prompts_generated", "10 prompts generated", {"count": len(state.prompts)})
+
+                # Emit prompts_generated with full prompt data for dashboard review
+                _emit(record, "prompts_generated", f"{len(state.prompts)} prompts generated", {
+                    "count": len(state.prompts),
+                    "prompts": [{"title": p.title, "prompt": p.prompt} for p in state.prompts],
+                })
+
+                # Wait for user approval before starting image generation
+                await record.approval_event.wait()
 
                 # Check cancel between stages
                 if record.cancel_event.is_set():
@@ -247,4 +259,17 @@ async def cancel_run(run_id: str) -> bool:
     if _active_run is None or _active_run.run_id != run_id:
         return False
     _active_run.cancel_event.set()
+    return True
+
+
+async def approve_run(run_id: str) -> bool:
+    """
+    Set the approval_event on the active run matching run_id, resuming the pipeline.
+
+    Returns True if the approval was applied, False if no matching active run.
+    """
+    global _active_run
+    if _active_run is None or _active_run.run_id != run_id:
+        return False
+    _active_run.approval_event.set()
     return True

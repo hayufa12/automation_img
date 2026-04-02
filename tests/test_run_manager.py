@@ -10,6 +10,7 @@ from backend.services.run_manager import (
     make_emit_fn,
     start_run,
     cancel_run,
+    approve_run,
     get_active_run,
     is_run_active,
     event_generator,
@@ -219,3 +220,73 @@ class TestRunResponseModel:
         resp = RunResponse(run_id="abc-123", status="started")
         assert resp.run_id == "abc-123"
         assert resp.status == "started"
+
+
+class TestApprovalGate:
+    def test_approval_event_on_run_record(self):
+        """RunRecord has approval_event attribute that is an asyncio.Event not set by default."""
+        record = RunRecord(run_id="x", task=None)
+        assert hasattr(record, "approval_event")
+        assert isinstance(record.approval_event, asyncio.Event)
+        assert not record.approval_event.is_set()
+
+    @pytest.mark.asyncio
+    async def test_approve_run_sets_event(self):
+        """approve_run with matching run_id sets approval_event and returns True."""
+        import backend.services.run_manager as rm
+        record = RunRecord(run_id="approve-test", task=None)
+        rm._active_run = record
+        try:
+            result = await approve_run(record.run_id)
+            assert result is True
+            assert record.approval_event.is_set()
+        finally:
+            rm._active_run = None
+
+    @pytest.mark.asyncio
+    async def test_approve_run_wrong_id(self):
+        """approve_run with wrong run_id returns False and does NOT set approval_event."""
+        import backend.services.run_manager as rm
+        record = RunRecord(run_id="real-id", task=None)
+        rm._active_run = record
+        try:
+            result = await approve_run("wrong-id")
+            assert result is False
+            assert not record.approval_event.is_set()
+        finally:
+            rm._active_run = None
+
+    @pytest.mark.asyncio
+    async def test_approve_run_no_active(self):
+        """approve_run with no active run returns False."""
+        import backend.services.run_manager as rm
+        rm._active_run = None
+        result = await approve_run("any-id")
+        assert result is False
+
+    @pytest.mark.asyncio
+    async def test_pipeline_waits_for_approval(self):
+        """approval_event.wait() blocks until event is set."""
+        record = RunRecord(run_id="wait-test", task=None)
+        # Should block (TimeoutError expected)
+        with pytest.raises(asyncio.TimeoutError):
+            await asyncio.wait_for(record.approval_event.wait(), timeout=0.05)
+        # After setting, should complete immediately
+        record.approval_event.set()
+        await asyncio.wait_for(record.approval_event.wait(), timeout=0.05)
+
+
+class TestPromptsGeneratedSseData:
+    def test_format_sse_event_includes_prompts_array(self):
+        """format_sse_event with prompts data includes prompts array in data field."""
+        prompts = [{"title": "T1", "prompt": "P1"}, {"title": "T2", "prompt": "P2"}]
+        result = format_sse_event(
+            "prompts_generated",
+            "10 prompts generated",
+            {"count": 10, "prompts": prompts},
+        )
+        payload = json.loads(result[len("data: "):-2])
+        assert payload["step"] == "prompts_generated"
+        assert "data" in payload
+        assert payload["data"]["count"] == 10
+        assert payload["data"]["prompts"] == prompts
