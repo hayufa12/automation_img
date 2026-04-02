@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-04-02T23:42:22.575Z"
+stopped_at: Completed 05-02-PLAN.md
+last_updated: "2026-04-02T23:47:53.217Z"
 last_activity: 2026-03-25 — Plan 02-03 executed (prompt templates, parse_prompts, run_research two-turn orchestration, 8 tests green, full suite 34/34)
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 12
-  completed_plans: 11
+  completed_plans: 12
   percent: 92
 ---
 
@@ -92,6 +92,7 @@ Progress: [█████░░░░░] 50% (Phase 1 complete, Phase 2 in pro
 | Phase 04-pipeline-orchestration-and-backend P01 | 12min | 2 tasks | 4 files |
 | Phase 04-pipeline-orchestration-and-backend P02 | 2min | 2 tasks | 2 files |
 | Phase 05-dashboard P01 | 3min | 2 tasks | 5 files |
+| Phase 05-dashboard P02 | 3min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -137,6 +138,9 @@ Recent decisions affecting current work:
 - [Phase 05-dashboard]: approve_run mirrors cancel_run pattern - sets approval_event on active run, resumes pipeline
 - [Phase 05-dashboard]: output_dir stored on RunRecord (not derived at query time) - enables direct path lookup in outputs endpoint
 - [Phase 05-dashboard]: get_settings.cache_clear() called after set_key - ensures next Depends(get_settings) reads fresh .env values
+- [Phase 05-dashboard]: useDashboard central hook owns all run state — components are pure presentational
+- [Phase 05-dashboard]: mutable flag on LogLine enables in-place image_generating counter mutation without appending new lines
+- [Phase 05-dashboard]: regeneratePrompts cancels run then re-submits via stored formDataRef (no dedicated regenerate endpoint)
 
 ### Pending Todos
 
@@ -150,6 +154,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-02T23:42:22.572Z
-Stopped at: Completed 05-01-PLAN.md
+Last session: 2026-04-02T23:47:47.929Z
+Stopped at: Completed 05-02-PLAN.md
 Resume file: None

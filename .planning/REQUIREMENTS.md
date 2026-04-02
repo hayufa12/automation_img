@@ -45,11 +45,11 @@
 
 ### Dashboard
 
-- [ ] **DASH-01**: Dashboard displays a run trigger form with topic, niche, and special requests fields; submit button is disabled during an active run
-- [ ] **DASH-02**: Dashboard displays a real-time step-by-step log via SSE as the pipeline executes
-- [ ] **DASH-03**: Dashboard shows per-image progress counter ("Generating image N/10") within the active generation step
-- [ ] **DASH-04**: Dashboard displays errors with step context (which step failed and why)
-- [ ] **DASH-05**: Dashboard has an abort/cancel button that cleanly stops the in-flight pipeline
+- [x] **DASH-01**: Dashboard displays a run trigger form with topic, niche, and special requests fields; submit button is disabled during an active run
+- [x] **DASH-02**: Dashboard displays a real-time step-by-step log via SSE as the pipeline executes
+- [x] **DASH-03**: Dashboard shows per-image progress counter ("Generating image N/10") within the active generation step
+- [x] **DASH-04**: Dashboard displays errors with step context (which step failed and why)
+- [x] **DASH-05**: Dashboard has an abort/cancel button that cleanly stops the in-flight pipeline
 - [x] **DASH-06**: Dashboard lists output files (filenames and sizes) after a run completes
 - [x] **DASH-07**: Dashboard provides a download link for the metadata CSV after a run completes
 - [x] **DASH-08**: Dashboard has a settings panel where user can set the Chrome debug port without editing code
@@ -119,11 +119,11 @@
 | ORCH-02 | Phase 4 | Complete |
 | ORCH-03 | Phase 4 | Complete |
 | ORCH-04 | Phase 4 | Complete |
-| DASH-01 | Phase 5 | Pending |
-| DASH-02 | Phase 5 | Pending |
-| DASH-03 | Phase 5 | Pending |
-| DASH-04 | Phase 5 | Pending |
-| DASH-05 | Phase 5 | Pending |
+| DASH-01 | Phase 5 | Complete |
+| DASH-02 | Phase 5 | Complete |
+| DASH-03 | Phase 5 | Complete |
+| DASH-04 | Phase 5 | Complete |
+| DASH-05 | Phase 5 | Complete |
 | DASH-06 | Phase 5 | Complete |
 | DASH-07 | Phase 5 | Complete |
 | DASH-08 | Phase 5 | Complete |
