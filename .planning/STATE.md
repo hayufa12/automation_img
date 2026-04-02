@@ -3,11 +3,27 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-04-02T23:42:22.575Z"
+last_activity: 2026-03-25 — Plan 02-03 executed (prompt templates, parse_prompts, run_research two-turn orchestration, 8 tests green, full suite 34/34)
+progress:
+  total_phases: 5
+  completed_phases: 4
+  total_plans: 12
+  completed_plans: 11
+  percent: 92
+---
+
+---
+gsd_state_version: 1.0
+milestone: v1.0
+milestone_name: milestone
+status: executing
 stopped_at: Phase 5 context gathered
 last_updated: "2026-04-01T16:34:01.509Z"
 last_activity: 2026-03-25 — Plan 02-03 executed (prompt templates, parse_prompts, run_research two-turn orchestration, 8 tests green, full suite 34/34)
 progress:
-  total_phases: 5
+  [█████████░] 92%
   completed_phases: 4
   total_plans: 10
   completed_plans: 10
@@ -75,6 +91,7 @@ Progress: [█████░░░░░] 50% (Phase 1 complete, Phase 2 in pro
 | Phase 03-flow-automation-and-file-processing P03 | 9min | 2 tasks | 3 files |
 | Phase 04-pipeline-orchestration-and-backend P01 | 12min | 2 tasks | 4 files |
 | Phase 04-pipeline-orchestration-and-backend P02 | 2min | 2 tasks | 2 files |
+| Phase 05-dashboard P01 | 3min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -117,6 +134,9 @@ Recent decisions affecting current work:
 - [Phase 04-pipeline-orchestration-and-backend]: cancel_event check placed after completed skip and before retry loop — cooperative: finish current image, then stop
 - [Phase 04-pipeline-orchestration-and-backend]: Patch is_run_active/start_run/cancel_run at backend.main (usage site) not backend.services.run_manager — ensures endpoint code path is exercised
 - [Phase 04-pipeline-orchestration-and-backend]: StreamingResponse headers include Cache-Control: no-cache and X-Accel-Buffering: no — required for nginx-proxied SSE delivery without buffering
+- [Phase 05-dashboard]: approve_run mirrors cancel_run pattern - sets approval_event on active run, resumes pipeline
+- [Phase 05-dashboard]: output_dir stored on RunRecord (not derived at query time) - enables direct path lookup in outputs endpoint
+- [Phase 05-dashboard]: get_settings.cache_clear() called after set_key - ensures next Depends(get_settings) reads fresh .env values
 
 ### Pending Todos
 
@@ -130,6 +150,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-01T16:34:01.506Z
-Stopped at: Phase 5 context gathered
-Resume file: .planning/phases/05-dashboard/05-CONTEXT.md
+Last session: 2026-04-02T23:42:22.572Z
+Stopped at: Completed 05-01-PLAN.md
+Resume file: None

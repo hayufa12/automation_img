@@ -50,14 +50,14 @@
 - [ ] **DASH-03**: Dashboard shows per-image progress counter ("Generating image N/10") within the active generation step
 - [ ] **DASH-04**: Dashboard displays errors with step context (which step failed and why)
 - [ ] **DASH-05**: Dashboard has an abort/cancel button that cleanly stops the in-flight pipeline
-- [ ] **DASH-06**: Dashboard lists output files (filenames and sizes) after a run completes
-- [ ] **DASH-07**: Dashboard provides a download link for the metadata CSV after a run completes
-- [ ] **DASH-08**: Dashboard has a settings panel where user can set the Chrome debug port without editing code
+- [x] **DASH-06**: Dashboard lists output files (filenames and sizes) after a run completes
+- [x] **DASH-07**: Dashboard provides a download link for the metadata CSV after a run completes
+- [x] **DASH-08**: Dashboard has a settings panel where user can set the Chrome debug port without editing code
 
 ### Prompt Preview
 
-- [ ] **PREV-01**: After Claude generates 10 prompts, system pauses and displays them in the dashboard for user review before starting image generation
-- [ ] **PREV-02**: User can approve prompts and proceed to image generation, or request regeneration from the dashboard
+- [x] **PREV-01**: After Claude generates 10 prompts, system pauses and displays them in the dashboard for user review before starting image generation
+- [x] **PREV-02**: User can approve prompts and proceed to image generation, or request regeneration from the dashboard
 
 ## v2 Requirements
 
@@ -124,11 +124,11 @@
 | DASH-03 | Phase 5 | Pending |
 | DASH-04 | Phase 5 | Pending |
 | DASH-05 | Phase 5 | Pending |
-| DASH-06 | Phase 5 | Pending |
-| DASH-07 | Phase 5 | Pending |
-| DASH-08 | Phase 5 | Pending |
-| PREV-01 | Phase 5 | Pending |
-| PREV-02 | Phase 5 | Pending |
+| DASH-06 | Phase 5 | Complete |
+| DASH-07 | Phase 5 | Complete |
+| DASH-08 | Phase 5 | Complete |
+| PREV-01 | Phase 5 | Complete |
+| PREV-02 | Phase 5 | Complete |
 
 **Coverage:**
 - v1 requirements: 34 total
