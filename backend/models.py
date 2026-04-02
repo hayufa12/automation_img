@@ -22,3 +22,7 @@ class RunStatusEvent(BaseModel):
     step: str
     message: str
     data: dict | None = None
+
+
+class CdpPortUpdate(BaseModel):
+    cdp_port: int

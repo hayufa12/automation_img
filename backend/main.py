@@ -1,12 +1,15 @@
+from pathlib import Path
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 from typing import Annotated
+from dotenv import set_key
 from backend.config import Settings, get_settings
-from backend.models import ChromeStatusResponse, RunRequest, RunResponse
+from backend.models import ChromeStatusResponse, RunRequest, RunResponse, CdpPortUpdate
 from backend.automation.chrome import attach_to_chrome, find_tab_by_url
 from backend.services.run_manager import (
     start_run,
     cancel_run,
+    approve_run,
     get_active_run,
     is_run_active,
     event_generator,
@@ -83,3 +86,41 @@ async def cancel_run_endpoint(run_id: str):
     if not success:
         raise HTTPException(status_code=404, detail="No active run with that ID")
     return {"status": "cancel_requested", "run_id": run_id}
+
+
+@app.post("/api/run/{run_id}/approve")
+async def approve_run_endpoint(run_id: str):
+    """Approve prompts and resume pipeline image generation. Returns 404 if run_id not found."""
+    success = await approve_run(run_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="No active run with that ID")
+    return {"status": "approved", "run_id": run_id}
+
+
+@app.get("/api/settings")
+async def get_current_settings(settings: Annotated[Settings, Depends(get_settings)]):
+    """Return current settings values."""
+    return {"cdp_port": settings.cdp_port}
+
+
+@app.patch("/api/settings/cdp-port")
+async def update_cdp_port(body: CdpPortUpdate):
+    """Update CDP port in .env file and clear settings cache."""
+    set_key(".env", "CDP_PORT", str(body.cdp_port))
+    get_settings.cache_clear()
+    return {"cdp_port": body.cdp_port}
+
+
+@app.get("/api/run/{run_id}/outputs")
+async def get_run_outputs(run_id: str):
+    """List output files (.jpg, .csv) for a run. Returns 404 if run_id not found."""
+    record = get_active_run(run_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="No active run with that ID")
+    output_path = Path(record.output_dir)
+    files = []
+    if output_path.exists():
+        for f in output_path.iterdir():
+            if f.is_file() and f.suffix in (".jpg", ".csv"):
+                files.append({"name": f.name, "size": f.stat().st_size})
+    return {"files": files}

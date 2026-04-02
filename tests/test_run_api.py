@@ -140,3 +140,104 @@ class TestCancelRun:
         with patch("backend.main.cancel_run", new_callable=AsyncMock, return_value=False):
             resp = await client.post("/api/run/nonexistent/cancel")
         assert resp.status_code == 404
+
+
+class TestApproveRun:
+    @pytest.mark.asyncio
+    async def test_approve_returns_200(self, client):
+        """POST /api/run/{id}/approve with matching active run returns 200."""
+        with patch("backend.main.approve_run", new_callable=AsyncMock, return_value=True):
+            resp = await client.post("/api/run/test-id/approve")
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["status"] == "approved"
+        assert body["run_id"] == "test-id"
+
+    @pytest.mark.asyncio
+    async def test_approve_unknown_returns_404(self, client):
+        """POST /api/run/{id}/approve with unknown run_id returns 404."""
+        with patch("backend.main.approve_run", new_callable=AsyncMock, return_value=False):
+            resp = await client.post("/api/run/nonexistent/approve")
+        assert resp.status_code == 404
+
+
+class TestSettings:
+    @pytest.mark.asyncio
+    async def test_patch_cdp_port(self, client):
+        """PATCH /api/settings/cdp-port writes .env and clears cache, returns updated value."""
+        with patch("backend.main.set_key") as mock_set_key, \
+             patch("backend.main.get_settings") as mock_get_settings:
+            mock_get_settings.cache_clear = MagicMock()
+            resp = await client.patch("/api/settings/cdp-port", json={"cdp_port": 9333})
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["cdp_port"] == 9333
+        mock_set_key.assert_called_once_with(".env", "CDP_PORT", "9333")
+        mock_get_settings.cache_clear.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_get_settings_returns_cdp_port(self, client):
+        """GET /api/settings returns current cdp_port value."""
+        resp = await client.get("/api/settings")
+        assert resp.status_code == 200
+        body = resp.json()
+        assert "cdp_port" in body
+        assert isinstance(body["cdp_port"], int)
+
+
+class TestOutputs:
+    @pytest.mark.asyncio
+    async def test_get_outputs_returns_files(self, client):
+        """GET /api/run/{id}/outputs returns list of files with name and size."""
+        import backend.services.run_manager as rm
+        record = RunRecord(run_id="output-test", task=None)
+        record.output_dir = "/fake/output/topic"
+
+        mock_file1 = MagicMock()
+        mock_file1.name = "image1.jpg"
+        mock_file1.suffix = ".jpg"
+        mock_file1.is_file.return_value = True
+        mock_file1.stat.return_value.st_size = 102400
+
+        mock_file2 = MagicMock()
+        mock_file2.name = "metadata.csv"
+        mock_file2.suffix = ".csv"
+        mock_file2.is_file.return_value = True
+        mock_file2.stat.return_value.st_size = 512
+
+        with patch("backend.main.get_active_run", return_value=record), \
+             patch("backend.main.Path") as mock_path_cls:
+            mock_path = MagicMock()
+            mock_path.exists.return_value = True
+            mock_path.__iter__ = MagicMock(return_value=iter([mock_file1, mock_file2]))
+            mock_path.iterdir.return_value = [mock_file1, mock_file2]
+            mock_path_cls.return_value = mock_path
+
+            resp = await client.get("/api/run/output-test/outputs")
+
+        assert resp.status_code == 200
+        body = resp.json()
+        assert "files" in body
+        assert len(body["files"]) == 2
+        names = [f["name"] for f in body["files"]]
+        assert "image1.jpg" in names
+        assert "metadata.csv" in names
+
+    @pytest.mark.asyncio
+    async def test_get_outputs_no_dir_returns_empty(self, client):
+        """GET /api/run/{id}/outputs when output dir does not exist returns empty files list."""
+        import backend.services.run_manager as rm
+        record = RunRecord(run_id="no-dir-test", task=None)
+        record.output_dir = "/nonexistent/path"
+
+        with patch("backend.main.get_active_run", return_value=record), \
+             patch("backend.main.Path") as mock_path_cls:
+            mock_path = MagicMock()
+            mock_path.exists.return_value = False
+            mock_path_cls.return_value = mock_path
+
+            resp = await client.get("/api/run/no-dir-test/outputs")
+
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["files"] == []
