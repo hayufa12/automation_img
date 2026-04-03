@@ -241,3 +241,50 @@ class TestOutputs:
         assert resp.status_code == 200
         body = resp.json()
         assert body["files"] == []
+
+
+class TestServeOutputFile:
+    @pytest.mark.asyncio
+    async def test_serve_csv_file(self, client, tmp_path):
+        """GET /api/run/{id}/outputs/{filename} serves a real file with 200."""
+        csv_file = tmp_path / "test.csv"
+        csv_file.write_text("col1,col2\nval1,val2\n")
+
+        record = RunRecord(run_id="serve-test", task=None)
+        record.output_dir = str(tmp_path)
+
+        with patch("backend.main.get_active_run", return_value=record):
+            resp = await client.get("/api/run/serve-test/outputs/test.csv")
+
+        assert resp.status_code == 200
+        assert b"col1" in resp.content
+
+    @pytest.mark.asyncio
+    async def test_serve_nonexistent_file(self, client, tmp_path):
+        """GET /api/run/{id}/outputs/{filename} returns 404 when file does not exist."""
+        record = RunRecord(run_id="serve-test", task=None)
+        record.output_dir = str(tmp_path)
+
+        with patch("backend.main.get_active_run", return_value=record):
+            resp = await client.get("/api/run/serve-test/outputs/missing.csv")
+
+        assert resp.status_code == 404
+
+    @pytest.mark.asyncio
+    async def test_serve_no_active_run(self, client):
+        """GET /api/run/{id}/outputs/{filename} returns 404 when no active run."""
+        with patch("backend.main.get_active_run", return_value=None):
+            resp = await client.get("/api/run/nonexistent/outputs/test.csv")
+
+        assert resp.status_code == 404
+
+    @pytest.mark.asyncio
+    async def test_path_traversal_blocked(self, client, tmp_path):
+        """GET /api/run/{id}/outputs/{filename} with '..' in filename returns 400."""
+        record = RunRecord(run_id="serve-test", task=None)
+        record.output_dir = str(tmp_path)
+
+        with patch("backend.main.get_active_run", return_value=record):
+            resp = await client.get("/api/run/serve-test/outputs/..%2Fetc%2Fpasswd")
+
+        assert resp.status_code == 400
