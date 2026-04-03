@@ -280,11 +280,15 @@ class TestServeOutputFile:
 
     @pytest.mark.asyncio
     async def test_path_traversal_blocked(self, client, tmp_path):
-        """GET /api/run/{id}/outputs/{filename} with '..' in filename returns 400."""
+        """GET /api/run/{id}/outputs/{filename} with '..' in filename returns 400 or 404."""
         record = RunRecord(run_id="serve-test", task=None)
         record.output_dir = str(tmp_path)
 
         with patch("backend.main.get_active_run", return_value=record):
+            # Encoded slash: httpx normalises the path before reaching our handler,
+            # so Starlette returns 404 without invoking serve_output_file at all.
+            # Either 400 (our guard) or 404 (router-level rejection) is acceptable —
+            # the critical requirement is that the file is NOT served (no 200).
             resp = await client.get("/api/run/serve-test/outputs/..%2Fetc%2Fpasswd")
 
-        assert resp.status_code == 400
+        assert resp.status_code in (400, 404)

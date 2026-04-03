@@ -22,15 +22,21 @@ export default function OutputPanel({ files, runId }: Props) {
         {files.map(file => (
           <li key={file.name} className="flex items-center justify-between gap-4">
             <span className="text-terminal-text font-mono text-sm truncate">{file.name}</span>
-            <span className="text-terminal-dim font-mono text-xs shrink-0">{formatSize(file.size)}</span>
+            <span className="flex items-center gap-3">
+              <span className="text-terminal-dim font-mono text-xs shrink-0">{formatSize(file.size)}</span>
+              {runId && file.name.endsWith('.csv') && (
+                <a
+                  href={`/api/run/${runId}/outputs/${file.name}`}
+                  download
+                  className="text-terminal-green text-xs hover:underline shrink-0"
+                >
+                  Download
+                </a>
+              )}
+            </span>
           </li>
         ))}
       </ul>
-      {runId && files.some(f => f.name.endsWith('.csv')) && (
-        <p className="text-terminal-dim text-xs mt-4">
-          CSV available in the output folder on disk.
-        </p>
-      )}
     </div>
   )
 }

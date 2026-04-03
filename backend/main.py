@@ -1,6 +1,13 @@
+import asyncio
+import sys
+
+if sys.platform == "win32":
+    asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
+
 from pathlib import Path
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, StreamingResponse
 from typing import Annotated
 from dotenv import set_key
 from backend.config import Settings, get_settings
@@ -16,6 +23,13 @@ from backend.services.run_manager import (
 )
 
 app = FastAPI(title="Microstock Automation")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/api/status/chrome", response_model=ChromeStatusResponse)
@@ -109,6 +123,25 @@ async def update_cdp_port(body: CdpPortUpdate):
     set_key(".env", "CDP_PORT", str(body.cdp_port))
     get_settings.cache_clear()
     return {"cdp_port": body.cdp_port}
+
+
+@app.get("/api/run/{run_id}/outputs/{filename}")
+async def serve_output_file(run_id: str, filename: str):
+    """Serve a single output file for download. Returns 404 if not found."""
+    # Block path traversal
+    if ".." in filename or "/" in filename or "\\" in filename:
+        raise HTTPException(status_code=400, detail="Invalid filename")
+    record = get_active_run(run_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="No active run with that ID")
+    file_path = Path(record.output_dir) / filename
+    if not file_path.is_file():
+        raise HTTPException(status_code=404, detail="File not found")
+    return FileResponse(
+        path=str(file_path),
+        filename=filename,
+        media_type="application/octet-stream",
+    )
 
 
 @app.get("/api/run/{run_id}/outputs")
