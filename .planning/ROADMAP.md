@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 2: Claude Automation** - Two-turn web research + prompt generation via Claude.ai tab, JSON state persistence for pipeline resume (replanning in progress 2026-03-26)
 - [x] **Phase 3: Flow Automation and File Processing** - Image generation via Flow tab, download, PNG-to-JPG conversion, and output organization (completed 2026-03-27)
 - [x] **Phase 4: Pipeline Orchestration and Backend** - Full run orchestrator, FastAPI API with SSE, run management, and abort/cancel (completed 2026-04-01)
-- [x] **Phase 5: Dashboard** - React/Next.js dashboard with run trigger, live status log, prompt preview, output listing, and settings (completed 2026-04-02)
+- [ ] **Phase 5: Dashboard** - React/Next.js dashboard with run trigger, live status log, prompt preview, output listing, and settings (gap closure in progress 2026-04-03)
 
 ## Phase Details
 
@@ -91,7 +91,11 @@ Plans:
   4. Errors display with the step name and failure reason — the user knows exactly which step failed and why
   5. After a run completes, the dashboard lists all output files with filenames and sizes, and provides a working download link for the metadata CSV
   6. The settings panel allows changing the Chrome debug port without editing any source file; the new value persists across page reloads
-**Plans**: TBD
+**Plans:** 3 plans
+Plans:
+- [x] 05-01-PLAN.md — Backend endpoints: approval gate, settings CRUD, outputs listing
+- [x] 05-02-PLAN.md — Next.js frontend: run form, SSE log, prompt review, output panel, settings modal
+- [ ] 05-03-PLAN.md — Gap closure: fix SSE proxy URL, add CSV download link (DASH-07)
 
 ## Progress
 
@@ -104,4 +108,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Claude Automation | 0/3 | Replanning | - |
 | 3. Flow Automation and File Processing | 3/3 | Complete   | 2026-03-27 |
 | 4. Pipeline Orchestration and Backend | 2/2 | Complete   | 2026-04-01 |
-| 5. Dashboard | 2/2 | Complete   | 2026-04-03 |
+| 5. Dashboard | 2/3 | Gap closure | - |
