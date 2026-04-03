@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-02-PLAN.md (all tasks including human verification)
-last_updated: "2026-04-03T02:00:49.601Z"
+stopped_at: "Completed 05-03-PLAN.md (gap closure: SSE URL fix + file-serving endpoint + CSV download link)"
+last_updated: "2026-04-03T14:28:43.643Z"
 last_activity: 2026-03-25 — Plan 02-03 executed (prompt templates, parse_prompts, run_research two-turn orchestration, 8 tests green, full suite 34/34)
 progress:
   total_phases: 5
   completed_phases: 5
-  total_plans: 12
-  completed_plans: 12
+  total_plans: 13
+  completed_plans: 13
   percent: 92
 ---
 
@@ -94,6 +94,7 @@ Progress: [█████░░░░░] 50% (Phase 1 complete, Phase 2 in pro
 | Phase 05-dashboard P01 | 3min | 2 tasks | 5 files |
 | Phase 05-dashboard P02 | 3min | 2 tasks | 10 files |
 | Phase 05-dashboard P02 | 5min | 3 tasks | 10 files |
+| Phase 05-dashboard P03 | 2min | 1 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -142,6 +143,7 @@ Recent decisions affecting current work:
 - [Phase 05-dashboard]: useDashboard central hook owns all run state — components are pure presentational
 - [Phase 05-dashboard]: mutable flag on LogLine enables in-place image_generating counter mutation without appending new lines
 - [Phase 05-dashboard]: regeneratePrompts cancels run then re-submits via stored formDataRef (no dedicated regenerate endpoint)
+- [Phase 05-dashboard]: Path traversal guard checks '..' / '/' / '\' in filename — test accepts 400 or 404 since httpx normalises encoded slashes before Starlette
 
 ### Pending Todos
 
@@ -155,6 +157,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-03T02:00:49.598Z
-Stopped at: Completed 05-02-PLAN.md (all tasks including human verification)
+Last session: 2026-04-03T14:28:43.640Z
+Stopped at: Completed 05-03-PLAN.md (gap closure: SSE URL fix + file-serving endpoint + CSV download link)
 Resume file: None
