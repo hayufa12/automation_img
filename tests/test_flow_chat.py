@@ -46,15 +46,17 @@ def mock_page() -> MagicMock:
 
 
 @pytest.mark.asyncio
-async def test_submit_prompt_fills_and_presses_enter():
-    """submit_prompt calls fill() with the prompt then presses Enter."""
+async def test_submit_prompt_fills_and_clicks_submit():
+    """submit_prompt fills the input then clicks the submit button."""
     page = mock_page()
     locator = page.locator.return_value
 
     await submit_prompt(page, "Generate a sunset")
 
     locator.fill.assert_awaited_once_with("Generate a sunset")
-    locator.press.assert_awaited_once_with("Enter")
+    # Implementation uses a dedicated submit button (FLOW_SUBMIT_SELECTOR) clicked
+    # via locator.click(), not press("Enter")
+    locator.click.assert_awaited()
 
 
 @pytest.mark.asyncio
@@ -113,79 +115,66 @@ async def test_wait_for_new_image_uses_timeout():
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.asyncio
-async def test_trigger_download_hovers_newest_image():
-    """trigger_download calls hover() on the .last image locator."""
-    page = mock_page()
-
-    # Set up 3 separate locator mocks for 3 calls: image, dots menu, download option
-    image_mock = MagicMock()
-    image_mock.last = MagicMock()
-    image_mock.last.hover = AsyncMock()
-    image_mock.last.wait_for = AsyncMock()
-
-    dots_mock = MagicMock()
-    dots_mock.wait_for = AsyncMock()
-    dots_mock.click = AsyncMock()
-
-    download_mock = MagicMock()
-    download_mock.wait_for = AsyncMock()
-    download_mock.click = AsyncMock()
-
-    page.locator.side_effect = [image_mock, dots_mock, download_mock]
-
-    await trigger_download(page)
-
-    image_mock.last.hover.assert_awaited_once()
-
-
-@pytest.mark.asyncio
-async def test_trigger_download_waits_for_dots_menu():
-    """trigger_download calls wait_for(state='visible') on dots menu locator before clicking."""
-    page = mock_page()
+def _make_trigger_mocks(page):
+    """
+    Set up 3 locator mocks matching trigger_download's actual call sequence:
+      1. FLOW_IMAGE_SELECTOR  → .first.click()
+      2. FLOW_DOWNLOAD_OPTION_SELECTOR → .first.wait_for() + .first.click()
+      3. FLOW_2K_SELECTOR     → .wait_for() + .click()
+    Returns (image_mock, download_btn_mock, two_k_mock).
+    """
+    first_mock = MagicMock()
+    first_mock.click = AsyncMock()
+    first_mock.wait_for = AsyncMock()
 
     image_mock = MagicMock()
-    image_mock.last = MagicMock()
-    image_mock.last.hover = AsyncMock()
-    image_mock.last.wait_for = AsyncMock()
+    image_mock.first = first_mock
 
-    dots_mock = MagicMock()
-    dots_mock.wait_for = AsyncMock()
-    dots_mock.click = AsyncMock()
+    dl_first_mock = MagicMock()
+    dl_first_mock.click = AsyncMock()
+    dl_first_mock.wait_for = AsyncMock()
 
-    download_mock = MagicMock()
-    download_mock.wait_for = AsyncMock()
-    download_mock.click = AsyncMock()
+    download_btn_mock = MagicMock()
+    download_btn_mock.first = dl_first_mock
 
-    page.locator.side_effect = [image_mock, dots_mock, download_mock]
+    two_k_mock = MagicMock()
+    two_k_mock.click = AsyncMock()
+    two_k_mock.wait_for = AsyncMock()
 
-    await trigger_download(page)
-
-    dots_mock.wait_for.assert_awaited_once_with(state="visible", timeout=5_000)
-    dots_mock.click.assert_awaited_once()
+    page.locator.side_effect = [image_mock, download_btn_mock, two_k_mock]
+    return image_mock, download_btn_mock, two_k_mock
 
 
 @pytest.mark.asyncio
-async def test_trigger_download_clicks_download_option():
-    """trigger_download clicks the download option locator after the dots menu."""
+async def test_trigger_download_clicks_newest_image():
+    """trigger_download clicks the .first image locator to open detail view."""
     page = mock_page()
-
-    image_mock = MagicMock()
-    image_mock.last = MagicMock()
-    image_mock.last.hover = AsyncMock()
-    image_mock.last.wait_for = AsyncMock()
-
-    dots_mock = MagicMock()
-    dots_mock.wait_for = AsyncMock()
-    dots_mock.click = AsyncMock()
-
-    download_mock = MagicMock()
-    download_mock.wait_for = AsyncMock()
-    download_mock.click = AsyncMock()
-
-    page.locator.side_effect = [image_mock, dots_mock, download_mock]
+    image_mock, _, _ = _make_trigger_mocks(page)
 
     await trigger_download(page)
 
-    download_mock.wait_for.assert_awaited_once_with(state="visible", timeout=5_000)
-    download_mock.click.assert_awaited_once()
+    image_mock.first.click.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_trigger_download_waits_for_download_button():
+    """trigger_download calls wait_for(state='visible') on the download button before clicking."""
+    page = mock_page()
+    _, download_btn_mock, _ = _make_trigger_mocks(page)
+
+    await trigger_download(page)
+
+    download_btn_mock.first.wait_for.assert_awaited_once_with(state="visible", timeout=5_000)
+    download_btn_mock.first.click.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_trigger_download_clicks_2k_option():
+    """trigger_download waits for the 2K resolution option then clicks it."""
+    page = mock_page()
+    _, _, two_k_mock = _make_trigger_mocks(page)
+
+    await trigger_download(page)
+
+    two_k_mock.wait_for.assert_awaited_once_with(state="visible", timeout=5_000)
+    two_k_mock.click.assert_awaited_once()

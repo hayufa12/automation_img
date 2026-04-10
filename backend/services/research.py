@@ -3,13 +3,15 @@ backend/services/research.py
 
 Research orchestration service.
 
-Sends a single prompt to Claude.ai that combines research and generation:
-Claude researches the topic internally and outputs a JSON array of 10 prompts.
+Two-turn Claude.ai conversation:
+  Turn 1 — Research: Claude analyses the topic and shares findings.
+  Turn 2 — Generation: Claude generates a JSON array of 10 prompts from its research.
 
 Exports:
     run_research   — async orchestration entry point
     parse_prompts  — extract and validate JSON array from Claude's response
 """
+import asyncio
 import json
 import logging
 import re
@@ -18,11 +20,12 @@ from pathlib import Path
 from playwright.async_api import Page
 
 from backend.automation.claude_chat import (
+    count_responses,
     extract_last_response,
     submit_message,
     wait_for_streaming_complete,
 )
-from backend.automation.prompts import build_prompt
+from backend.automation.prompts import build_generation_prompt, build_research_prompt
 from backend.state import (
     PipelineState,
     PromptRecord,
@@ -132,10 +135,25 @@ async def run_research(
         logger.info("Existing state with 10 prompts found — skipping Claude call.")
         return existing
 
-    # Single turn: research + generation in one prompt
-    logger.info("Submitting research + generation prompt to Claude.")
-    await submit_message(page, build_prompt(topic, niche, notes))
+    # Turn 1 — Research
+    logger.info("Turn 1: submitting research prompt to Claude.")
+    await submit_message(page, build_research_prompt(topic, niche, notes))
     await wait_for_streaming_complete(page)
+    logger.info("Turn 1 complete — research response received.")
+
+    # Turn 2 — Generation
+    # Retry count in case Claude.ai SPA navigation briefly detaches the frame
+    for attempt in range(5):
+        try:
+            responses_before_t2 = await count_responses(page)
+            break
+        except Exception:
+            if attempt == 4:
+                raise
+            await asyncio.sleep(1)
+    logger.info("Turn 2: submitting generation prompt to Claude (responses so far: %d).", responses_before_t2)
+    await submit_message(page, build_generation_prompt())
+    await wait_for_streaming_complete(page, min_response_count=responses_before_t2 + 1, timeout_ms=360_000)
     generation_text = await extract_last_response(page)
 
     # Parse Claude's output into 10 structured dicts
@@ -145,14 +163,6 @@ async def run_research(
     records: list[PromptRecord] = []
     for i, item in enumerate(parsed):
         kws = item["keywords"]
-
-        if len(kws) < 50:
-            logger.warning(
-                "Prompt %d has only %d keywords — padding with stock-N placeholders.",
-                i + 1,
-                len(kws),
-            )
-            kws = kws + [f"stock-{j}" for j in range(len(kws), 50)]
 
         if len(kws) > 50:
             logger.warning(

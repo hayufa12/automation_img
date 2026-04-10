@@ -25,6 +25,8 @@ from pathlib import Path
 from typing import AsyncGenerator
 
 from backend.automation.chrome import attach_to_chrome, find_tab_by_url
+from backend.automation.flow_selectors import FLOW_HOME_URL, FLOW_NEW_PROJECT_SELECTOR
+from backend.automation.selectors import CLAUDE_INPUT_SELECTOR
 from backend.config import Settings
 from backend.services.research import run_research
 from backend.services.flow import run_flow
@@ -37,6 +39,7 @@ logger = logging.getLogger(__name__)
 
 _run_lock = asyncio.Lock()
 _active_run: "RunRecord | None" = None
+_last_run: "RunRecord | None" = None  # retained after completion for output serving
 
 
 # ---------------------------------------------------------------------------
@@ -52,6 +55,7 @@ class RunRecord:
     approval_event: asyncio.Event = field(default_factory=asyncio.Event)
     current_step: str = ""
     output_dir: str = ""
+    pending_prompts: list | None = None  # stored for SSE reconnect replay
 
 
 # ---------------------------------------------------------------------------
@@ -99,10 +103,12 @@ def make_emit_fn(record: "RunRecord"):
 # ---------------------------------------------------------------------------
 
 def get_active_run(run_id: str) -> "RunRecord | None":
-    """Return the active RunRecord if its run_id matches, else None."""
-    global _active_run
+    """Return the RunRecord matching run_id — active or last completed."""
+    global _active_run, _last_run
     if _active_run is not None and _active_run.run_id == run_id:
         return _active_run
+    if _last_run is not None and _last_run.run_id == run_id:
+        return _last_run
     return None
 
 
@@ -127,7 +133,13 @@ async def event_generator(record: "RunRecord") -> AsyncGenerator[str, None]:
     """
     # Mid-run reconnect: emit synthetic current-step immediately
     if record.current_step:
-        yield format_sse_event(record.current_step, f"(resumed) Currently: {record.current_step}")
+        if record.current_step == "prompts_generated" and record.pending_prompts:
+            yield format_sse_event("prompts_generated", f"{len(record.pending_prompts)} prompts generated", {
+                "count": len(record.pending_prompts),
+                "prompts": record.pending_prompts,
+            })
+        else:
+            yield format_sse_event(record.current_step, f"(resumed) Currently: {record.current_step}")
     # Drain live queue until sentinel
     while True:
         event = await record.queue.get()
@@ -172,14 +184,26 @@ async def _execute_pipeline(
                 claude_page = find_tab_by_url(context, "claude.ai")
                 flow_page = find_tab_by_url(context, "labs.google/fx/tools/flow")
 
-                # Stage 1: Research
+                # Stage 1: Research — open a fresh Claude session first
+                _emit(record, "research_started", "Opening fresh Claude session...")
+                await claude_page.goto(
+                    "https://claude.ai/new?incognito",
+                    wait_until="domcontentloaded",
+                    timeout=30000,
+                )
+                # Wait for the chat input to be ready (React renders after DOM)
+                await claude_page.locator(CLAUDE_INPUT_SELECTOR).wait_for(
+                    state="visible", timeout=30000
+                )
                 _emit(record, "research_started", "Research phase started — submitting to Claude")
                 state = await run_research(claude_page, topic, niche, output_dir, notes)
 
                 # Emit prompts_generated with full prompt data for dashboard review
+                prompts_data = [{"title": p.title, "prompt": p.prompt} for p in state.prompts]
+                record.pending_prompts = prompts_data
                 _emit(record, "prompts_generated", f"{len(state.prompts)} prompts generated", {
                     "count": len(state.prompts),
-                    "prompts": [{"title": p.title, "prompt": p.prompt} for p in state.prompts],
+                    "prompts": prompts_data,
                 })
 
                 # Wait for user approval before starting image generation
@@ -190,6 +214,22 @@ async def _execute_pipeline(
                     completed = sum(1 for p in state.prompts if p.completed)
                     _emit(record, "cancelled", f"Run cancelled after {completed}/10 images")
                     return
+
+                # Navigate Flow to homepage and open a new project for each run
+                await flow_page.goto(
+                    FLOW_HOME_URL,
+                    wait_until="domcontentloaded",
+                    timeout=30000,
+                )
+                new_project_btn = flow_page.locator(FLOW_NEW_PROJECT_SELECTOR)
+                await new_project_btn.wait_for(state="visible", timeout=15000)
+                await new_project_btn.click()
+                # Wait for SPA navigation to new project URL (URL changes away from home)
+                await flow_page.wait_for_url(
+                    lambda url: url != FLOW_HOME_URL and "labs.google" in url,
+                    timeout=15000,
+                )
+                await flow_page.wait_for_load_state("domcontentloaded")
 
                 # Stage 2: Image generation
                 emit_fn = make_emit_fn(record)
@@ -221,7 +261,9 @@ async def _execute_pipeline(
             logger.exception("Pipeline failed: %s", exc)
             _emit(record, "error", f"Pipeline error: {exc}")
         finally:
+            global _last_run
             await record.queue.put(None)  # sentinel — closes SSE stream
+            _last_run = record  # retain for output serving after completion
             _active_run = None
 
 
@@ -235,10 +277,11 @@ async def start_run(topic: str, niche: str, notes: str, settings: Settings) -> "
 
     Raises RuntimeError if a run is already in progress (lock held).
     """
-    global _active_run
+    global _active_run, _last_run
     if _run_lock.locked():
         raise RuntimeError("A run is already in progress")
 
+    _last_run = None  # clear previous run when new one starts
     run_id = str(uuid.uuid4())
     record = RunRecord(run_id=run_id, task=None)
     _active_run = record

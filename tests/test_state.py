@@ -82,7 +82,7 @@ def test_write_csv_headers(tmp_path):
     state = sample_state(str(tmp_path))
     csv_path = write_csv(state, tmp_path)
     lines = csv_path.read_text(encoding="utf-8").splitlines()
-    assert lines[0] == "Filename,Title,Keywords,Category,Releases,Prompt"
+    assert lines[0] == "Filename,Title,Keywords,Category,Releases"
 
 
 def test_write_csv_row_count(tmp_path):

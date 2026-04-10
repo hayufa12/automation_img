@@ -86,15 +86,19 @@ async def test_submit_message_waits_for_visible():
 
 @pytest.mark.asyncio
 async def test_wait_for_streaming_complete_both_signals():
-    """wait_for_streaming_complete waits for response attached then text stability."""
+    """wait_for_streaming_complete uses stop-button signals then text-stability check."""
     page = mock_page()
     locator = page.locator.return_value
 
     await wait_for_streaming_complete(page)
 
-    # Signal 1: response element attached
-    locator.wait_for.assert_awaited_once_with(state="attached", timeout=30_000)
-    # Signal 2: text stability via wait_for_function
+    # Stop button: first waited for "visible" (streaming started),
+    # then "hidden" (streaming ended)
+    calls = locator.wait_for.await_args_list
+    states = [c.kwargs.get("state") or (c.args[0] if c.args else None) for c in calls]
+    assert "visible" in states
+    assert "hidden" in states
+    # Step 3: text-stability check via JS polling
     page.wait_for_function.assert_awaited_once()
     _, kwargs = page.wait_for_function.call_args
     assert kwargs.get("polling") == 500
@@ -102,10 +106,11 @@ async def test_wait_for_streaming_complete_both_signals():
 
 @pytest.mark.asyncio
 async def test_wait_for_streaming_complete_timeout():
-    """wait_for_streaming_complete lets TimeoutError from wait_for propagate."""
+    """wait_for_streaming_complete lets TimeoutError from wait_for_function propagate."""
     page = mock_page()
-    locator = page.locator.return_value
-    locator.wait_for = AsyncMock(side_effect=PlaywrightTimeoutError("timed out"))
+    # Step 1 (stop button visible) succeeds, step 2 (hidden) succeeds,
+    # step 3 (wait_for_function) times out — that's what reaches the caller.
+    page.wait_for_function = AsyncMock(side_effect=PlaywrightTimeoutError("timed out"))
 
     with pytest.raises(PlaywrightTimeoutError):
         await wait_for_streaming_complete(page)

@@ -10,9 +10,8 @@
 CLAUDE_INPUT_SELECTOR = '[data-testid="chat-input"]'
 # Confirmed: div.tiptap.ProseMirror with data-testid="chat-input", aria-label="Write your prompt to Claude"
 
-CLAUDE_STOP_BUTTON_SELECTOR = 'button[aria-label="Stop"]'
-# Not visible during discovery (Claude wasn't generating) — run again while generating to confirm
-# Fallback: 'button[aria-label="Stop generating"]'
+CLAUDE_STOP_BUTTON_SELECTOR = 'button[aria-label="Stop"], button[aria-label="Stop generating"]'
+# Matches both known variants — run discover_selectors.py while Claude is generating to confirm exact label
 
 CLAUDE_SEND_BUTTON_SELECTOR = 'button[type="submit"]'
 # Confirmed: submit button with no aria-label or testid

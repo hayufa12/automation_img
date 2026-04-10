@@ -30,3 +30,9 @@ FLOW_DOWNLOAD_OPTION_SELECTOR = 'button:has-text("Download")'
 FLOW_2K_SELECTOR = 'button:has-text("2K")'
 # Verified 2026-03-27 — 2K Upscaled option in the resolution picker;
 # "4K" does not contain "2K" so this selector is unambiguous
+
+FLOW_NEW_PROJECT_SELECTOR = 'button:has-text("New project")'
+# Homepage "+ New project" button at labs.google/fx/tools/flow
+# Clicked at the start of each run to ensure a clean project context
+
+FLOW_HOME_URL = "https://labs.google/fx/tools/flow"

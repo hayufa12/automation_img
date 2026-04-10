@@ -58,8 +58,9 @@ async def main():
         page = find_tab_by_url(context, "claude.ai")
         print(f"  Found: {page.url}\n")
 
-        print("Running research (this will take 1-3 minutes)...")
+        print("Running research (this will take 2-4 minutes)...")
         print("  Turn 1: niche research prompt → waiting for Claude response...")
+        print("  Turn 2: generation prompt → waiting for JSON output...")
         state = await run_research(page, TOPIC, NICHE, OUTPUT_DIR)
 
         print(f"\n{'='*60}")

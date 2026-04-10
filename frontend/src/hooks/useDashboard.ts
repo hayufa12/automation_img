@@ -48,7 +48,8 @@ export function useDashboard() {
   }, [])
 
   const connectSSE = useCallback((id: string) => {
-    const es = new EventSource(`/api/run/${id}/stream`)
+    const backendUrl = `http://${window.location.hostname}:8000`
+    const es = new EventSource(`${backendUrl}/api/run/${id}/stream`)
     esRef.current = es
 
     es.onmessage = (event: MessageEvent) => {
@@ -107,6 +108,8 @@ export function useDashboard() {
     es.onerror = () => {
       es.close()
       esRef.current = null
+      // If the connection drops mid-run, reset so the form is usable again
+      setPhase(prev => (prev === 'running' || prev === 'awaiting_approval') ? 'idle' : prev)
     }
   }, [fetchOutputs])
 

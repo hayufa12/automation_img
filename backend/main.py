@@ -1,5 +1,7 @@
 import asyncio
+import io
 import sys
+import zipfile
 
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
@@ -26,7 +28,7 @@ app = FastAPI(title="Microstock Automation")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -125,10 +127,34 @@ async def update_cdp_port(body: CdpPortUpdate):
     return {"cdp_port": body.cdp_port}
 
 
+@app.get("/api/run/{run_id}/outputs/download-all")
+async def download_all_outputs(run_id: str):
+    """Stream all output files (.jpg, .csv) as a ZIP archive."""
+    record = get_active_run(run_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="No active run with that ID")
+    output_path = Path(record.output_dir)
+    files = [f for f in output_path.iterdir() if f.is_file() and f.suffix in (".jpg", ".csv")]
+    if not files:
+        raise HTTPException(status_code=404, detail="No output files found")
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for f in files:
+            zf.write(f, f.name)
+    buf.seek(0)
+
+    folder_name = output_path.name
+    return StreamingResponse(
+        iter([buf.read()]),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{folder_name}.zip"'},
+    )
+
+
 @app.get("/api/run/{run_id}/outputs/{filename}")
 async def serve_output_file(run_id: str, filename: str):
     """Serve a single output file for download. Returns 404 if not found."""
-    # Block path traversal
     if ".." in filename or "/" in filename or "\\" in filename:
         raise HTTPException(status_code=400, detail="Invalid filename")
     record = get_active_run(run_id)

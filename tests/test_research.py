@@ -154,8 +154,8 @@ async def test_run_research_skips_when_state_exists(mock_page):
 
 
 @pytest.mark.asyncio
-async def test_run_research_calls_claude_once(mock_page):
-    """When read_state returns None, run_research calls submit_message exactly once."""
+async def test_run_research_calls_claude_twice(mock_page):
+    """When read_state returns None, run_research calls submit_message twice (Turn 1 research + Turn 2 generation)."""
     from backend.services.research import run_research
 
     with patch("backend.services.research.read_state", return_value=None), \
@@ -163,13 +163,14 @@ async def test_run_research_calls_claude_once(mock_page):
          patch("backend.services.research.write_csv"), \
          patch("backend.services.research.submit_message", new_callable=AsyncMock) as mock_submit, \
          patch("backend.services.research.wait_for_streaming_complete", new_callable=AsyncMock), \
-         patch("backend.services.research.extract_last_response", new_callable=AsyncMock) as mock_extract:
+         patch("backend.services.research.extract_last_response", new_callable=AsyncMock) as mock_extract, \
+         patch("backend.services.research.count_responses", new_callable=AsyncMock, return_value=0):
 
         mock_extract.return_value = sample_claude_json()
 
         await run_research(mock_page, "sunset", "nature", Path("/tmp/out"))
 
-    assert mock_submit.await_count == 1
+    assert mock_submit.await_count == 2
 
 
 @pytest.mark.asyncio
@@ -182,7 +183,8 @@ async def test_run_research_writes_state_and_csv(mock_page):
          patch("backend.services.research.write_csv") as mock_write_csv, \
          patch("backend.services.research.submit_message", new_callable=AsyncMock), \
          patch("backend.services.research.wait_for_streaming_complete", new_callable=AsyncMock), \
-         patch("backend.services.research.extract_last_response", new_callable=AsyncMock) as mock_extract:
+         patch("backend.services.research.extract_last_response", new_callable=AsyncMock) as mock_extract, \
+         patch("backend.services.research.count_responses", new_callable=AsyncMock, return_value=0):
 
         mock_extract.return_value = sample_claude_json()
 
