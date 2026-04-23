@@ -128,10 +128,11 @@ async def run_research(
         return existing
 
     config_dir = get_settings().claude_automation_config_dir
+    Path(config_dir).mkdir(parents=True, exist_ok=True)
 
     # Turn 1 — Research
     logger.info("Turn 1: submitting research prompt to Claude CLI.")
-    _research_text = await run_claude(
+    await run_claude(
         build_research_prompt(topic, niche, notes),
         config_dir,
         on_line=on_line,

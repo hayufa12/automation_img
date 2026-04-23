@@ -126,6 +126,26 @@ async def test_run_research_skips_when_state_exists():
 
 
 @pytest.mark.asyncio
+async def test_run_research_creates_config_dir(tmp_path):
+    """run_research creates claude_automation_config_dir if it doesn't exist."""
+    from backend.services.research import run_research
+
+    config_dir = str(tmp_path / "new-automation-dir")
+
+    with patch("backend.services.research.read_state", return_value=None), \
+         patch("backend.services.research.write_state"), \
+         patch("backend.services.research.write_csv"), \
+         patch("backend.services.research.get_settings") as mock_settings, \
+         patch("backend.services.research.run_claude", new_callable=AsyncMock, return_value="research text"), \
+         patch("backend.services.research.run_claude_continue", new_callable=AsyncMock, return_value=sample_claude_json()):
+
+        mock_settings.return_value.claude_automation_config_dir = config_dir
+        await run_research("sunset", "nature", tmp_path)
+
+    assert Path(config_dir).exists(), "config_dir should be created by run_research"
+
+
+@pytest.mark.asyncio
 async def test_run_research_calls_turn1_then_turn2():
     """run_research calls run_claude for Turn 1 then run_claude_continue for Turn 2."""
     from backend.services.research import run_research
