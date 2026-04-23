@@ -162,7 +162,7 @@ async def _execute_pipeline(
     Background coroutine: acquire run lock and execute the full pipeline.
 
     Stages:
-    1. Attach to Chrome and locate the Claude and Flow tabs.
+    1. Attach to Chrome and locate the Flow tab; Claude research runs via CLI subprocess.
     2. Run research phase via run_research.
     3. Check cancel_event between stages.
     4. Run image generation phase via run_flow with emit_fn + cancel_event.
