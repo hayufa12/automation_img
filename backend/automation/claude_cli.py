@@ -1,3 +1,12 @@
+"""
+backend/automation/claude_cli.py
+
+Async subprocess wrappers for the claude CLI.
+
+Exports:
+    run_claude          — spawn `claude -p <prompt>` with session isolation via cwd
+    run_claude_continue — spawn `claude --continue -p <prompt>` for Turn 2
+"""
 import asyncio
 from typing import Callable
 
@@ -23,7 +32,7 @@ async def run_claude(
     )
     lines: list[str] = []
     async for raw in proc.stdout:
-        line = raw.decode().rstrip("\n")
+        line = raw.decode().rstrip()
         lines.append(line)
         if on_line is not None:
             on_line(line)
@@ -55,7 +64,7 @@ async def run_claude_continue(
     )
     lines: list[str] = []
     async for raw in proc.stdout:
-        line = raw.decode().rstrip("\n")
+        line = raw.decode().rstrip()
         lines.append(line)
         if on_line is not None:
             on_line(line)

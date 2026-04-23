@@ -4,7 +4,6 @@ tests/test_claude_cli.py
 Unit tests for backend/automation/claude_cli.py.
 All subprocess calls are mocked — no live claude CLI required.
 """
-import asyncio
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
