@@ -131,10 +131,10 @@ async def run_research(
 
     # Turn 1 — Research
     logger.info("Turn 1: submitting research prompt to Claude CLI.")
-    await run_claude(
+    _research_text = await run_claude(
         build_research_prompt(topic, niche, notes),
         config_dir,
-        on_line,
+        on_line=on_line,
     )
     logger.info("Turn 1 complete — research response received.")
 
@@ -143,7 +143,7 @@ async def run_research(
     generation_text = await run_claude_continue(
         build_generation_prompt(),
         config_dir,
-        on_line,
+        on_line=on_line,
     )
     logger.info("Turn 2 complete — generation response received.")
 
