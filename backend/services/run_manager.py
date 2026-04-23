@@ -26,7 +26,6 @@ from typing import AsyncGenerator
 
 from backend.automation.chrome import attach_to_chrome, find_tab_by_url
 from backend.automation.flow_selectors import FLOW_HOME_URL, FLOW_NEW_PROJECT_SELECTOR
-from backend.automation.selectors import CLAUDE_INPUT_SELECTOR
 from backend.config import Settings
 from backend.services.research import run_research
 from backend.services.flow import run_flow
@@ -181,22 +180,15 @@ async def _execute_pipeline(
             # Attach to Chrome
             browser, context = await attach_to_chrome(settings.cdp_port)
             try:
-                claude_page = find_tab_by_url(context, "claude.ai")
                 flow_page = find_tab_by_url(context, "labs.google/fx/tools/flow")
 
-                # Stage 1: Research — open a fresh Claude session first
-                _emit(record, "research_started", "Opening fresh Claude session...")
-                await claude_page.goto(
-                    "https://claude.ai/new?incognito",
-                    wait_until="domcontentloaded",
-                    timeout=30000,
-                )
-                # Wait for the chat input to be ready (React renders after DOM)
-                await claude_page.locator(CLAUDE_INPUT_SELECTOR).wait_for(
-                    state="visible", timeout=30000
-                )
-                _emit(record, "research_started", "Research phase started — submitting to Claude")
-                state = await run_research(claude_page, topic, niche, output_dir, notes)
+                # Stage 1: Research — run via claude CLI subprocess
+                _emit(record, "research_started", "Research phase started — submitting to Claude CLI")
+
+                def _on_research_line(line: str) -> None:
+                    _emit(record, "research_started", line)
+
+                state = await run_research(topic, niche, output_dir, notes, on_line=_on_research_line)
 
                 # Emit prompts_generated with full prompt data for dashboard review
                 prompts_data = [{"title": p.title, "prompt": p.prompt} for p in state.prompts]
