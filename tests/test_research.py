@@ -21,100 +21,75 @@ from backend.state import PipelineState, PromptRecord
 
 
 def _make_prompt_item(n: int) -> dict:
-    """Return a single well-formed prompt dict as Claude would output."""
     return {
         "prompt": (
             f"Wide-angle shot, 16:9 landscape orientation, no visible human faces, "
             f"Canon EOS R5, 24-70mm f/2.8, golden hour lighting, scene {n}"
         ),
         "title": f"Professional Stock Photo Title {n}",
-        "keywords": [f"keyword{i}" for i in range(1, 51)],  # exactly 50
+        "keywords": [f"keyword{i}" for i in range(1, 51)],
         "category": "Nature",
     }
 
 
 def sample_claude_json() -> str:
-    """Return a JSON string with exactly 10 prompt objects (as Claude would output)."""
     return json.dumps([_make_prompt_item(i) for i in range(1, 11)])
 
 
 def sample_claude_json_fenced() -> str:
-    """Return the same JSON wrapped in a ```json code fence."""
     return f"```json\n{sample_claude_json()}\n```"
 
 
-@pytest.fixture
-def mock_page() -> MagicMock:
-    """Return a MagicMock suitable for use as a Playwright Page."""
-    return MagicMock()
-
-
 # ---------------------------------------------------------------------------
-# parse_prompts tests
+# parse_prompts tests (unchanged)
 # ---------------------------------------------------------------------------
 
 
 def test_parse_prompts_ten_items():
-    """Given a valid JSON array with 10 items, returns list of 10 dicts."""
     from backend.services.research import parse_prompts
-
     result = parse_prompts(sample_claude_json())
     assert len(result) == 10
 
 
 def test_parse_prompts_accepts_code_fence():
-    """parse_prompts strips ```json ... ``` code fences before parsing."""
     from backend.services.research import parse_prompts
-
     result = parse_prompts(sample_claude_json_fenced())
     assert len(result) == 10
 
 
 def test_parse_prompts_wrong_count():
-    """Given a JSON array with only 5 items, raises ValueError."""
     from backend.services.research import parse_prompts
-
     five_items = json.dumps([_make_prompt_item(i) for i in range(1, 6)])
     with pytest.raises(ValueError, match="Expected JSON array of 10"):
         parse_prompts(five_items)
 
 
 def test_parse_prompts_empty_text():
-    """Given empty string, raises ValueError."""
     from backend.services.research import parse_prompts
-
     with pytest.raises(ValueError):
         parse_prompts("")
 
 
 def test_parse_prompt_fields_present():
-    """Each parsed dict contains non-empty prompt, title, keywords (list), category."""
     from backend.services.research import parse_prompts
-
     result = parse_prompts(sample_claude_json())
     for item in result:
-        assert item["prompt"].strip(), "prompt must be non-empty"
-        assert item["title"].strip(), "title must be non-empty"
-        assert isinstance(item["keywords"], list), "keywords must be a list"
-        assert len(item["keywords"]) > 0, "keywords list must not be empty"
-        assert item["category"].strip(), "category must be non-empty"
+        assert item["prompt"].strip()
+        assert item["title"].strip()
+        assert isinstance(item["keywords"], list)
+        assert len(item["keywords"]) > 0
+        assert item["category"].strip()
 
 
 def test_parse_prompt_keywords_count():
-    """Each parsed dict has exactly 50 keywords."""
     from backend.services.research import parse_prompts
-
     result = parse_prompts(sample_claude_json())
     for i, item in enumerate(result):
-        assert len(item["keywords"]) == 50, (
-            f"Prompt {i + 1}: expected 50 keywords, got {len(item['keywords'])}"
-        )
+        assert len(item["keywords"]) == 50, f"Prompt {i+1}: expected 50 keywords"
 
 
 def test_parse_prompts_invalid_json():
-    """Given invalid JSON (valid brackets, bad content), raises ValueError."""
     from backend.services.research import parse_prompts
-
     with pytest.raises(ValueError, match="JSON parse error"):
         parse_prompts("[not: valid json]")
 
@@ -125,17 +100,14 @@ def test_parse_prompts_invalid_json():
 
 
 @pytest.mark.asyncio
-async def test_run_research_skips_when_state_exists(mock_page):
-    """When read_state returns a PipelineState with 10 prompts, no Claude calls are made."""
+async def test_run_research_skips_when_state_exists():
+    """When read_state returns a PipelineState with 10 prompts, no CLI calls are made."""
     from backend.services.research import run_research
 
     existing_prompts = [
         PromptRecord(
-            index=i,
-            prompt=f"prompt {i}",
-            title=f"Title {i}",
-            keywords=[f"kw{j}" for j in range(50)],
-            category="Nature",
+            index=i, prompt=f"p{i}", title=f"T{i}",
+            keywords=[f"k{j}" for j in range(50)], category="Nature",
         )
         for i in range(1, 11)
     ]
@@ -145,50 +117,89 @@ async def test_run_research_skips_when_state_exists(mock_page):
     )
 
     with patch("backend.services.research.read_state", return_value=existing_state), \
-         patch("backend.services.research.submit_message", new_callable=AsyncMock) as mock_submit:
+         patch("backend.services.research.run_claude", new_callable=AsyncMock) as mock_run:
 
-        result = await run_research(mock_page, "test", "nature", Path("/tmp/out"))
+        result = await run_research("test", "nature", Path("/tmp/out"))
 
-    mock_submit.assert_not_awaited()
+    mock_run.assert_not_awaited()
     assert result is existing_state
 
 
 @pytest.mark.asyncio
-async def test_run_research_calls_claude_twice(mock_page):
-    """When read_state returns None, run_research calls submit_message twice (Turn 1 research + Turn 2 generation)."""
+async def test_run_research_creates_config_dir(tmp_path):
+    """run_research creates claude_automation_config_dir if it doesn't exist."""
+    from backend.services.research import run_research
+
+    config_dir = str(tmp_path / "new-automation-dir")
+
+    with patch("backend.services.research.read_state", return_value=None), \
+         patch("backend.services.research.write_state"), \
+         patch("backend.services.research.write_csv"), \
+         patch("backend.services.research.get_settings") as mock_settings, \
+         patch("backend.services.research.run_claude", new_callable=AsyncMock, return_value="research text"), \
+         patch("backend.services.research.run_claude_continue", new_callable=AsyncMock, return_value=sample_claude_json()):
+
+        mock_settings.return_value.claude_automation_config_dir = config_dir
+        await run_research("sunset", "nature", tmp_path)
+
+    assert Path(config_dir).exists(), "config_dir should be created by run_research"
+
+
+@pytest.mark.asyncio
+async def test_run_research_calls_turn1_then_turn2():
+    """run_research calls run_claude for Turn 1 then run_claude_continue for Turn 2."""
     from backend.services.research import run_research
 
     with patch("backend.services.research.read_state", return_value=None), \
          patch("backend.services.research.write_state"), \
          patch("backend.services.research.write_csv"), \
-         patch("backend.services.research.submit_message", new_callable=AsyncMock) as mock_submit, \
-         patch("backend.services.research.wait_for_streaming_complete", new_callable=AsyncMock), \
-         patch("backend.services.research.extract_last_response", new_callable=AsyncMock) as mock_extract, \
-         patch("backend.services.research.count_responses", new_callable=AsyncMock, return_value=0):
+         patch("backend.services.research.run_claude", new_callable=AsyncMock, return_value="research text") as mock_t1, \
+         patch("backend.services.research.run_claude_continue", new_callable=AsyncMock, return_value=sample_claude_json()) as mock_t2:
 
-        mock_extract.return_value = sample_claude_json()
+        await run_research("sunset", "nature", Path("/tmp/out"))
 
-        await run_research(mock_page, "sunset", "nature", Path("/tmp/out"))
-
-    assert mock_submit.await_count == 2
+    mock_t1.assert_awaited_once()
+    mock_t2.assert_awaited_once()
 
 
 @pytest.mark.asyncio
-async def test_run_research_writes_state_and_csv(mock_page):
-    """When read_state returns None, run_research calls write_state and write_csv."""
+async def test_run_research_passes_on_line_to_both_turns():
+    """run_research passes the on_line callback to both run_claude and run_claude_continue."""
+    from backend.services.research import run_research
+
+    collected: list[str] = []
+
+    def on_line(line: str) -> None:
+        collected.append(line)
+
+    with patch("backend.services.research.read_state", return_value=None), \
+         patch("backend.services.research.write_state"), \
+         patch("backend.services.research.write_csv"), \
+         patch("backend.services.research.run_claude", new_callable=AsyncMock, return_value="research text") as mock_t1, \
+         patch("backend.services.research.run_claude_continue", new_callable=AsyncMock, return_value=sample_claude_json()) as mock_t2:
+
+        await run_research("sunset", "nature", Path("/tmp/out"), on_line=on_line)
+
+    t1_kwargs = mock_t1.call_args[1] if mock_t1.call_args[1] else {}
+    t1_args = mock_t1.call_args[0]
+    t2_kwargs = mock_t2.call_args[1] if mock_t2.call_args[1] else {}
+    t2_args = mock_t2.call_args[0]
+    assert on_line in t1_args or t1_kwargs.get("on_line") is on_line
+    assert on_line in t2_args or t2_kwargs.get("on_line") is on_line
+
+
+@pytest.mark.asyncio
+async def test_run_research_writes_state_and_csv():
+    """run_research calls write_state and write_csv after successful generation."""
     from backend.services.research import run_research
 
     with patch("backend.services.research.read_state", return_value=None), \
-         patch("backend.services.research.write_state") as mock_write_state, \
-         patch("backend.services.research.write_csv") as mock_write_csv, \
-         patch("backend.services.research.submit_message", new_callable=AsyncMock), \
-         patch("backend.services.research.wait_for_streaming_complete", new_callable=AsyncMock), \
-         patch("backend.services.research.extract_last_response", new_callable=AsyncMock) as mock_extract, \
-         patch("backend.services.research.count_responses", new_callable=AsyncMock, return_value=0):
+         patch("backend.services.research.write_state") as mock_ws, \
+         patch("backend.services.research.write_csv") as mock_wc, \
+         patch("backend.services.research.run_claude", new_callable=AsyncMock, return_value="research text"), \
+         patch("backend.services.research.run_claude_continue", new_callable=AsyncMock, return_value=sample_claude_json()):
 
-        mock_extract.return_value = sample_claude_json()
+        await run_research("sunset", "nature", Path("/tmp/out"))
 
-        await run_research(mock_page, "sunset", "nature", Path("/tmp/out"))
-
-    mock_write_state.assert_called_once()
-    mock_write_csv.assert_called_once()
+    mock_ws.assert_called_once()
+    mock_wc.assert_called_once()

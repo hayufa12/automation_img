@@ -3,29 +3,23 @@ backend/services/research.py
 
 Research orchestration service.
 
-Two-turn Claude.ai conversation:
+Two-turn claude CLI conversation:
   Turn 1 — Research: Claude analyses the topic and shares findings.
-  Turn 2 — Generation: Claude generates a JSON array of 10 prompts from its research.
+  Turn 2 — Generation: Claude generates a JSON array of 10 prompts.
 
 Exports:
     run_research   — async orchestration entry point
     parse_prompts  — extract and validate JSON array from Claude's response
 """
-import asyncio
 import json
 import logging
 import re
 from pathlib import Path
+from typing import Callable
 
-from playwright.async_api import Page
-
-from backend.automation.claude_chat import (
-    count_responses,
-    extract_last_response,
-    submit_message,
-    wait_for_streaming_complete,
-)
+from backend.automation.claude_cli import run_claude, run_claude_continue
 from backend.automation.prompts import build_generation_prompt, build_research_prompt
+from backend.config import get_settings
 from backend.state import (
     PipelineState,
     PromptRecord,
@@ -41,16 +35,14 @@ def parse_prompts(raw_text: str) -> list[dict]:
     """
     Extract and validate the JSON array from Claude's generation response.
 
-    Claude is instructed to output raw JSON only, but may wrap it in a
-    ```json ... ``` code fence. This function strips the fence if present,
-    parses the JSON, and validates that exactly 10 items are returned with
-    the required keys.
+    Strips optional ```json ... ``` code fence, parses the JSON, and validates
+    that exactly 10 items are returned with the required keys.
 
     Args:
-        raw_text: The full text returned by Claude for the generation turn.
+        raw_text: Full text returned by Claude for the generation turn.
 
     Returns:
-        List of 10 dicts, each with keys: prompt, title, keywords, category.
+        List of 10 dicts with keys: prompt, title, keywords, category.
 
     Raises:
         ValueError: If JSON cannot be parsed or item count is not exactly 10.
@@ -60,12 +52,10 @@ def parse_prompts(raw_text: str) -> list[dict]:
 
     text = raw_text.strip()
 
-    # Strip ```json ... ``` or ``` ... ``` code fence if present
     fence_match = re.search(r"```(?:json)?\s*([\s\S]+?)\s*```", text)
     if fence_match:
         text = fence_match.group(1).strip()
 
-    # Find the JSON array (starts with '[')
     array_start = text.find("[")
     array_end = text.rfind("]")
     if array_start == -1 or array_end == -1:
@@ -84,7 +74,8 @@ def parse_prompts(raw_text: str) -> list[dict]:
 
     if not isinstance(items, list) or len(items) != 10:
         raise ValueError(
-            f"Expected JSON array of 10 items, got {len(items) if isinstance(items, list) else type(items).__name__}."
+            f"Expected JSON array of 10 items, got "
+            f"{len(items) if isinstance(items, list) else type(items).__name__}."
         )
 
     required_keys = {"prompt", "title", "keywords", "category"}
@@ -93,85 +84,78 @@ def parse_prompts(raw_text: str) -> list[dict]:
         if missing:
             raise ValueError(f"Item {i + 1} missing keys: {missing}")
         if not isinstance(item["keywords"], list):
-            raise ValueError(f"Item {i + 1} 'keywords' must be a JSON array, got {type(item['keywords']).__name__}")
+            raise ValueError(
+                f"Item {i + 1} 'keywords' must be a JSON array, "
+                f"got {type(item['keywords']).__name__}"
+            )
 
     return items
 
 
 async def run_research(
-    page: Page,
     topic: str,
     niche: str,
     output_dir: Path,
     notes: str = "",
+    on_line: Callable[[str], None] | None = None,
 ) -> PipelineState:
     """
-    Orchestrate the two-turn Claude research conversation and persist results.
+    Orchestrate the two-turn Claude research conversation via the CLI.
 
     Idempotency: if a state.json with 10 valid prompts already exists in
-    output_dir, this function returns the existing state without contacting
-    Claude.
+    output_dir, returns the existing state without calling Claude.
 
-    Turn 1 — Research: submit niche research prompt, wait for streaming,
-              extract the analysis text.
-    Turn 2 — Generation: submit prompt-generation request referencing the
-              research text, wait for streaming, extract and parse 10 prompts.
+    Turn 1 — Research: run_claude with the research prompt.
+    Turn 2 — Generation: run_claude_continue with the generation prompt.
+              The --continue flag ensures Claude has full Turn 1 context.
 
-    Persists results as state.json and metadata.csv before returning.
+    All CLI calls use the isolated config dir from settings so automated
+    conversations never appear in the user's interactive claude history.
 
     Args:
-        page:       Playwright Page attached to the Claude.ai tab.
         topic:      Photography topic (e.g. "sustainable farming").
         niche:      Adobe Stock niche (e.g. "agriculture").
         output_dir: Directory for state.json and metadata.csv output.
         notes:      Optional extra instructions for the research prompt.
+        on_line:    Optional sync callback called with each stdout line.
 
     Returns:
         PipelineState with 10 populated PromptRecord entries.
     """
-    # Idempotency guard — skip Claude if 10 valid prompts already exist
     existing = read_state(output_dir)
     if existing is not None and len(existing.prompts) == 10:
         logger.info("Existing state with 10 prompts found — skipping Claude call.")
         return existing
 
+    config_dir = get_settings().claude_automation_config_dir
+    Path(config_dir).mkdir(parents=True, exist_ok=True)
+
     # Turn 1 — Research
-    logger.info("Turn 1: submitting research prompt to Claude.")
-    await submit_message(page, build_research_prompt(topic, niche, notes))
-    await wait_for_streaming_complete(page)
+    logger.info("Turn 1: submitting research prompt to Claude CLI.")
+    await run_claude(
+        build_research_prompt(topic, niche, notes),
+        config_dir,
+        on_line=on_line,
+    )
     logger.info("Turn 1 complete — research response received.")
 
     # Turn 2 — Generation
-    # Retry count in case Claude.ai SPA navigation briefly detaches the frame
-    for attempt in range(5):
-        try:
-            responses_before_t2 = await count_responses(page)
-            break
-        except Exception:
-            if attempt == 4:
-                raise
-            await asyncio.sleep(1)
-    logger.info("Turn 2: submitting generation prompt to Claude (responses so far: %d).", responses_before_t2)
-    await submit_message(page, build_generation_prompt())
-    await wait_for_streaming_complete(page, min_response_count=responses_before_t2 + 1, timeout_ms=360_000)
-    generation_text = await extract_last_response(page)
+    logger.info("Turn 2: submitting generation prompt to Claude CLI.")
+    generation_text = await run_claude_continue(
+        build_generation_prompt(),
+        config_dir,
+        on_line=on_line,
+    )
+    logger.info("Turn 2 complete — generation response received.")
 
-    # Parse Claude's output into 10 structured dicts
     parsed = parse_prompts(generation_text)
 
-    # Build PromptRecord objects with keyword count enforcement
     records: list[PromptRecord] = []
     for i, item in enumerate(parsed):
         kws = item["keywords"]
-
         if len(kws) > 50:
-            logger.warning(
-                "Prompt %d has %d keywords — truncating to 50.",
-                i + 1,
-                len(kws),
-            )
+            logger.warning("Prompt %d has %d keywords — truncating to 50.", i + 1, len(kws))
             kws = kws[:50]
-
         records.append(
             PromptRecord(
                 index=i + 1,
