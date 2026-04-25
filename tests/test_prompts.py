@@ -1,3 +1,13 @@
+"""
+tests/test_prompts.py
+
+Unit tests for backend/automation/prompts.py.
+
+Tests cover:
+  - build_research_prompt: style and elements injection, omission when empty, topic/niche preservation
+  - build_generation_prompt: style and elements injection, omission when empty, mandatory fields
+"""
+
 from backend.automation.prompts import build_research_prompt, build_generation_prompt
 
 
@@ -14,6 +24,11 @@ def test_build_research_prompt_includes_elements_when_provided():
 def test_build_research_prompt_omits_elements_label_when_empty():
     result = build_research_prompt("sunset", "nature", elements="")
     assert "Required elements" not in result
+
+
+def test_build_research_prompt_omits_style_line_when_empty():
+    result = build_research_prompt("sunset", "nature", style="")
+    assert "Photography style" not in result
 
 
 def test_build_research_prompt_preserves_topic_and_niche():
@@ -35,6 +50,11 @@ def test_build_generation_prompt_includes_elements_when_provided():
 def test_build_generation_prompt_omits_elements_line_when_empty():
     result = build_generation_prompt(style="editorial", elements="")
     assert "Must include these specific elements" not in result
+
+
+def test_build_generation_prompt_omits_style_line_when_empty():
+    result = build_generation_prompt(style="")
+    assert "Photography style and composition" not in result
 
 
 def test_build_generation_prompt_preserves_mandatory_fields():

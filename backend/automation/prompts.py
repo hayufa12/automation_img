@@ -32,8 +32,9 @@ def build_research_prompt(
         f"You are an expert microstock photographer and visual content strategist for Adobe Stock.\n\n"
         f"Topic: {topic}\n"
         f"Niche: {niche}\n"
-        f"Photography style: {style}\n"
     )
+    if style:
+        prompt += f"Photography style: {style}\n"
     if elements:
         prompt += f"Required elements: {elements}\n"
     prompt += (
@@ -72,8 +73,9 @@ def build_generation_prompt(style: str = "", elements: str = "") -> str:
         "- Specific place or setting\n"
         "- Primary subjects\n"
         "- Objects present in the scene\n"
-        f"- Photography style and composition: {style}\n"
     )
+    if style:
+        requirements += f"- Photography style and composition: {style}\n"
     if elements:
         requirements += f"- Must include these specific elements: {elements}\n"
 
