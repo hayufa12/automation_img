@@ -98,6 +98,8 @@ async def run_research(
     output_dir: Path,
     notes: str = "",
     on_line: Callable[[str], None] | None = None,
+    style: str = "",
+    elements: str = "",
 ) -> PipelineState:
     """
     Orchestrate the two-turn Claude research conversation via the CLI.
@@ -118,6 +120,8 @@ async def run_research(
         output_dir: Directory for state.json and metadata.csv output.
         notes:      Optional extra instructions for the research prompt.
         on_line:    Optional sync callback called with each stdout line.
+        style:      Optional visual style constraint (e.g. "cinematic").
+        elements:   Optional elements to include (e.g. "red umbrella").
 
     Returns:
         PipelineState with 10 populated PromptRecord entries.
@@ -133,7 +137,7 @@ async def run_research(
     # Turn 1 — Research
     logger.info("Turn 1: submitting research prompt to Claude CLI.")
     await run_claude(
-        build_research_prompt(topic, niche, notes),
+        build_research_prompt(topic, niche, notes, style=style, elements=elements),
         config_dir,
         on_line=on_line,
     )
@@ -142,7 +146,7 @@ async def run_research(
     # Turn 2 — Generation
     logger.info("Turn 2: submitting generation prompt to Claude CLI.")
     generation_text = await run_claude_continue(
-        build_generation_prompt(),
+        build_generation_prompt(style=style, elements=elements),
         config_dir,
         on_line=on_line,
     )

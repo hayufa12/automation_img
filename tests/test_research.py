@@ -203,3 +203,27 @@ async def test_run_research_writes_state_and_csv():
 
     mock_ws.assert_called_once()
     mock_wc.assert_called_once()
+
+
+@pytest.mark.asyncio
+async def test_run_research_passes_style_and_elements_to_prompt_builders(tmp_path):
+    """run_research passes style and elements to build_research_prompt and build_generation_prompt."""
+    from backend.services.research import run_research
+
+    with patch("backend.services.research.read_state", return_value=None), \
+         patch("backend.services.research.write_state"), \
+         patch("backend.services.research.write_csv"), \
+         patch("backend.services.research.get_settings") as mock_settings, \
+         patch("backend.services.research.run_claude", new_callable=AsyncMock, return_value="research text"), \
+         patch("backend.services.research.run_claude_continue", new_callable=AsyncMock, return_value=sample_claude_json()), \
+         patch("backend.services.research.build_research_prompt", return_value="rp") as mock_rp, \
+         patch("backend.services.research.build_generation_prompt", return_value="gp") as mock_gp:
+
+        mock_settings.return_value.claude_automation_config_dir = str(tmp_path / "cfg")
+        await run_research(
+            "sunset", "nature", tmp_path,
+            style="cinematic", elements="red umbrella",
+        )
+
+    mock_rp.assert_called_once_with("sunset", "nature", "", style="cinematic", elements="red umbrella")
+    mock_gp.assert_called_once_with(style="cinematic", elements="red umbrella")
