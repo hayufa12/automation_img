@@ -156,9 +156,10 @@ async def _execute_pipeline(
     topic: str,
     niche: str,
     notes: str,
-    settings: Settings,
     style: str = "",
     elements: str = "",
+    *,
+    settings: Settings,
 ) -> None:
     """
     Background coroutine: acquire run lock and execute the full pipeline.
@@ -169,6 +170,8 @@ async def _execute_pipeline(
     3. Check cancel_event between stages.
     4. Run image generation phase via run_flow with emit_fn + cancel_event.
     5. Emit final complete/cancelled event.
+
+    style/elements are forwarded to run_research for prompt generation.
 
     Always closes the browser and puts sentinel None on the queue in finally
     blocks so the SSE stream is always properly terminated.
@@ -265,7 +268,7 @@ async def _execute_pipeline(
 # Public start / cancel API
 # ---------------------------------------------------------------------------
 
-async def start_run(topic: str, niche: str, notes: str, settings: Settings, style: str = "", elements: str = "") -> "RunRecord":
+async def start_run(topic: str, niche: str, notes: str = "", style: str = "", elements: str = "", *, settings: Settings) -> "RunRecord":
     """
     Create a RunRecord and launch the pipeline as a background asyncio task.
 
@@ -281,7 +284,7 @@ async def start_run(topic: str, niche: str, notes: str, settings: Settings, styl
     _active_run = record
 
     record.task = asyncio.create_task(
-        _execute_pipeline(record, topic, niche, notes, settings, style=style, elements=elements)
+        _execute_pipeline(record, topic, niche, notes, style=style, elements=elements, settings=settings)
     )
     return record
 
