@@ -97,9 +97,9 @@ async def run_research(
     niche: str,
     output_dir: Path,
     notes: str = "",
-    on_line: Callable[[str], None] | None = None,
     style: str = "",
     elements: str = "",
+    on_line: Callable[[str], None] | None = None,
 ) -> PipelineState:
     """
     Orchestrate the two-turn Claude research conversation via the CLI.
@@ -119,9 +119,9 @@ async def run_research(
         niche:      Adobe Stock niche (e.g. "agriculture").
         output_dir: Directory for state.json and metadata.csv output.
         notes:      Optional extra instructions for the research prompt.
-        on_line:    Optional sync callback called with each stdout line.
         style:      Optional visual style constraint (e.g. "cinematic").
         elements:   Optional elements to include (e.g. "red umbrella").
+        on_line:    Optional sync callback called with each stdout line.
 
     Returns:
         PipelineState with 10 populated PromptRecord entries.

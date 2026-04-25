@@ -189,23 +189,6 @@ async def test_run_research_passes_on_line_to_both_turns():
 
 
 @pytest.mark.asyncio
-async def test_run_research_writes_state_and_csv():
-    """run_research calls write_state and write_csv after successful generation."""
-    from backend.services.research import run_research
-
-    with patch("backend.services.research.read_state", return_value=None), \
-         patch("backend.services.research.write_state") as mock_ws, \
-         patch("backend.services.research.write_csv") as mock_wc, \
-         patch("backend.services.research.run_claude", new_callable=AsyncMock, return_value="research text"), \
-         patch("backend.services.research.run_claude_continue", new_callable=AsyncMock, return_value=sample_claude_json()):
-
-        await run_research("sunset", "nature", Path("/tmp/out"))
-
-    mock_ws.assert_called_once()
-    mock_wc.assert_called_once()
-
-
-@pytest.mark.asyncio
 async def test_run_research_passes_style_and_elements_to_prompt_builders(tmp_path):
     """run_research passes style and elements to build_research_prompt and build_generation_prompt."""
     from backend.services.research import run_research
@@ -227,3 +210,20 @@ async def test_run_research_passes_style_and_elements_to_prompt_builders(tmp_pat
 
     mock_rp.assert_called_once_with("sunset", "nature", "", style="cinematic", elements="red umbrella")
     mock_gp.assert_called_once_with(style="cinematic", elements="red umbrella")
+
+
+@pytest.mark.asyncio
+async def test_run_research_writes_state_and_csv():
+    """run_research calls write_state and write_csv after successful generation."""
+    from backend.services.research import run_research
+
+    with patch("backend.services.research.read_state", return_value=None), \
+         patch("backend.services.research.write_state") as mock_ws, \
+         patch("backend.services.research.write_csv") as mock_wc, \
+         patch("backend.services.research.run_claude", new_callable=AsyncMock, return_value="research text"), \
+         patch("backend.services.research.run_claude_continue", new_callable=AsyncMock, return_value=sample_claude_json()):
+
+        await run_research("sunset", "nature", Path("/tmp/out"))
+
+    mock_ws.assert_called_once()
+    mock_wc.assert_called_once()
