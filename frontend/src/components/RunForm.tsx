@@ -77,7 +77,7 @@ export default function RunForm({ phase, onSubmit }: Props) {
 
       <div>
         <label className="block text-terminal-dim text-sm mb-1" htmlFor="elements">
-          Required Elements
+          Elements
         </label>
         <input
           id="elements"
@@ -85,7 +85,7 @@ export default function RunForm({ phase, onSubmit }: Props) {
           value={elements}
           onChange={e => setElements(e.target.value)}
           disabled={isDisabled}
-          placeholder="e.g. bamboo, terracotta pots, airy feel (optional)"
+          placeholder="e.g. bamboo, terracotta pots, airy feel"
           className={inputClass}
         />
       </div>
