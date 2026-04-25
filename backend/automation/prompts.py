@@ -8,17 +8,22 @@ build_generation_prompt — Turn 2: ask Claude to generate 10 JSON prompts from 
 """
 
 
-def build_research_prompt(topic: str, niche: str, notes: str = "") -> str:
+def build_research_prompt(
+    topic: str,
+    niche: str,
+    notes: str = "",
+    style: str = "",
+    elements: str = "",
+) -> str:
     """
     Turn 1 — Research prompt.
 
-    Asks Claude to research the topic and share detailed findings.
-    The response is used as context for Turn 2 (generation).
-
     Args:
-        topic:  Subject to research (e.g. "sustainable farming").
-        niche:  Adobe Stock niche context (e.g. "agriculture").
-        notes:  Optional additional instructions from the user.
+        topic:    Subject to research (e.g. "sustainable farming").
+        niche:    Adobe Stock niche context (e.g. "agriculture").
+        notes:    Optional additional instructions from the user.
+        style:    Photography style and composition preferences (e.g. "editorial, shallow DOF").
+        elements: Optional specific objects/mood/atmosphere constraints (e.g. "bamboo, terracotta pots").
 
     Returns:
         A multi-line string ready to submit to Claude.ai.
@@ -26,8 +31,13 @@ def build_research_prompt(topic: str, niche: str, notes: str = "") -> str:
     prompt = (
         f"You are an expert microstock photographer and visual content strategist for Adobe Stock.\n\n"
         f"Topic: {topic}\n"
-        f"Niche: {niche}\n\n"
-        f"Research this topic thoroughly. Analyze and share your findings on:\n"
+        f"Niche: {niche}\n"
+        f"Photography style: {style}\n"
+    )
+    if elements:
+        prompt += f"Required elements: {elements}\n"
+    prompt += (
+        f"\nResearch this topic thoroughly. Analyze and share your findings on:\n"
         f"- Trending visual themes and aesthetics in the '{niche}' niche\n"
         f"- Seasonal demand patterns and timing\n"
         f"- Market gaps and underserved visual concepts\n"
@@ -41,20 +51,18 @@ def build_research_prompt(topic: str, niche: str, notes: str = "") -> str:
     return prompt
 
 
-def build_generation_prompt() -> str:
+def build_generation_prompt(style: str = "", elements: str = "") -> str:
     """
     Turn 2 — Generation prompt.
 
-    Sent after Claude's research response. Asks Claude to generate 10 image
-    prompts as a JSON array, drawing on the research it just shared.
+    Args:
+        style:    Photography style and composition preferences to weave into every prompt.
+        elements: Optional specific elements to require in every prompt.
 
     Returns:
         A multi-line string ready to submit to Claude.ai.
     """
-    return (
-        "Based on your research above, generate exactly 10 commercially viable image prompts "
-        "for Adobe Stock.\n\n"
-        "Each prompt MUST include ALL of the following:\n"
+    requirements = (
         "- 16:9 landscape orientation (explicitly stated)\n"
         "- No visible human faces\n"
         "- Camera model (e.g. Canon EOS R5, Sony A7R IV, Nikon Z9)\n"
@@ -63,7 +71,17 @@ def build_generation_prompt() -> str:
         "- Lighting conditions (e.g. golden hour, overcast diffused, blue hour)\n"
         "- Specific place or setting\n"
         "- Primary subjects\n"
-        "- Objects present in the scene\n\n"
+        "- Objects present in the scene\n"
+        f"- Photography style and composition: {style}\n"
+    )
+    if elements:
+        requirements += f"- Must include these specific elements: {elements}\n"
+
+    return (
+        "Based on your research above, generate exactly 10 commercially viable image prompts "
+        "for Adobe Stock.\n\n"
+        "Each prompt MUST include ALL of the following:\n"
+        + requirements + "\n"
         "OUTPUT FORMAT — THIS IS MANDATORY:\n"
         "Start your response with [ and end with ]. "
         "Output ONLY a raw JSON array of exactly 10 objects. "
