@@ -4,20 +4,22 @@ import type { Phase } from '@/hooks/useDashboard'
 
 type Props = {
   phase: Phase
-  onSubmit: (topic: string, niche: string, notes: string) => void
+  onSubmit: (topic: string, niche: string, notes: string, style: string, elements: string) => void
 }
 
 export default function RunForm({ phase, onSubmit }: Props) {
   const [topic, setTopic] = useState('')
   const [niche, setNiche] = useState('')
   const [notes, setNotes] = useState('')
+  const [style, setStyle] = useState('')
+  const [elements, setElements] = useState('')
 
   const isDisabled = phase !== 'idle' && phase !== 'complete' && phase !== 'error' && phase !== 'cancelled'
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!isDisabled) {
-      onSubmit(topic, niche, notes)
+      onSubmit(topic, niche, notes, style, elements)
     }
   }
 
@@ -55,6 +57,36 @@ export default function RunForm({ phase, onSubmit }: Props) {
           placeholder="e.g. Adobe Stock, travel photography"
           className={inputClass}
           required
+        />
+      </div>
+
+      <div>
+        <label className="block text-terminal-dim text-sm mb-1" htmlFor="style">
+          Photography Style
+        </label>
+        <input
+          id="style"
+          type="text"
+          value={style}
+          onChange={e => setStyle(e.target.value)}
+          disabled={isDisabled}
+          placeholder="e.g. editorial lifestyle, shallow depth of field, rule of thirds"
+          className={inputClass}
+        />
+      </div>
+
+      <div>
+        <label className="block text-terminal-dim text-sm mb-1" htmlFor="elements">
+          Required Elements
+        </label>
+        <input
+          id="elements"
+          type="text"
+          value={elements}
+          onChange={e => setElements(e.target.value)}
+          disabled={isDisabled}
+          placeholder="e.g. bamboo, terracotta pots, airy feel (optional)"
+          className={inputClass}
         />
       </div>
 

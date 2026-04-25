@@ -21,7 +21,7 @@ export function useDashboard() {
   const [outputFiles, setOutputFiles] = useState<OutputFile[]>([])
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const esRef = useRef<EventSource | null>(null)
-  const formDataRef = useRef<{ topic: string; niche: string; notes: string } | null>(null)
+  const formDataRef = useRef<{ topic: string; niche: string; notes: string; style: string; elements: string } | null>(null)
   const lineCounter = useRef(0)
 
   const getTs = () => new Date().toLocaleTimeString('en-GB', { hour12: false })
@@ -113,8 +113,8 @@ export function useDashboard() {
     }
   }, [fetchOutputs])
 
-  const startRun = useCallback(async (topic: string, niche: string, notes: string) => {
-    formDataRef.current = { topic, niche, notes }
+  const startRun = useCallback(async (topic: string, niche: string, notes: string, style: string, elements: string) => {
+    formDataRef.current = { topic, niche, notes, style, elements }
     setLogLines([])
     setPrompts([])
     setOutputFiles([])
@@ -124,7 +124,7 @@ export function useDashboard() {
       const res = await fetch('/api/run', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, niche, notes }),
+        body: JSON.stringify({ topic, niche, notes, style, elements }),
       })
 
       if (res.status === 409) {
@@ -176,8 +176,8 @@ export function useDashboard() {
     setRunId(null)
     setTimeout(() => {
       if (formDataRef.current) {
-        const { topic, niche, notes } = formDataRef.current
-        startRun(topic, niche, notes)
+        const { topic, niche, notes, style, elements } = formDataRef.current
+        startRun(topic, niche, notes, style, elements)
       }
     }, 100)
   }, [runId, startRun])
