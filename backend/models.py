@@ -11,6 +11,8 @@ class RunRequest(BaseModel):
     topic: str
     niche: str
     notes: str = ""
+    style: str = ""
+    elements: str = ""
 
 
 class RunResponse(BaseModel):

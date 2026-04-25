@@ -78,7 +78,7 @@ async def create_run(
     """Trigger a new pipeline run. Returns 409 if a run is already active."""
     if is_run_active():
         raise HTTPException(status_code=409, detail="A run is already in progress")
-    record = await start_run(req.topic, req.niche, req.notes, settings)
+    record = await start_run(req.topic, req.niche, req.notes, settings, style=req.style, elements=req.elements)
     return RunResponse(run_id=record.run_id, status="started")
 
 

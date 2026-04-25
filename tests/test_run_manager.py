@@ -214,6 +214,19 @@ class TestRunRequestModel:
         req = RunRequest(topic="Nature", niche="landscapes", notes="focus on water")
         assert req.notes == "focus on water"
 
+    def test_style_field_defaults_to_empty(self):
+        req = RunRequest(topic="Nature", niche="landscapes")
+        assert req.style == ""
+
+    def test_elements_field_defaults_to_empty(self):
+        req = RunRequest(topic="Nature", niche="landscapes")
+        assert req.elements == ""
+
+    def test_with_style_and_elements(self):
+        req = RunRequest(topic="Nature", niche="landscapes", style="cinematic", elements="red umbrella")
+        assert req.style == "cinematic"
+        assert req.elements == "red umbrella"
+
 
 class TestRunResponseModel:
     def test_valid_response(self):

@@ -157,6 +157,8 @@ async def _execute_pipeline(
     niche: str,
     notes: str,
     settings: Settings,
+    style: str = "",
+    elements: str = "",
 ) -> None:
     """
     Background coroutine: acquire run lock and execute the full pipeline.
@@ -188,7 +190,7 @@ async def _execute_pipeline(
                 def _on_research_line(line: str) -> None:
                     _emit(record, "research_started", line)
 
-                state = await run_research(topic, niche, output_dir, notes, on_line=_on_research_line)
+                state = await run_research(topic, niche, output_dir, notes, style=style, elements=elements, on_line=_on_research_line)
 
                 # Emit prompts_generated with full prompt data for dashboard review
                 prompts_data = [{"title": p.title, "prompt": p.prompt} for p in state.prompts]
@@ -263,7 +265,7 @@ async def _execute_pipeline(
 # Public start / cancel API
 # ---------------------------------------------------------------------------
 
-async def start_run(topic: str, niche: str, notes: str, settings: Settings) -> "RunRecord":
+async def start_run(topic: str, niche: str, notes: str, settings: Settings, style: str = "", elements: str = "") -> "RunRecord":
     """
     Create a RunRecord and launch the pipeline as a background asyncio task.
 
@@ -279,7 +281,7 @@ async def start_run(topic: str, niche: str, notes: str, settings: Settings) -> "
     _active_run = record
 
     record.task = asyncio.create_task(
-        _execute_pipeline(record, topic, niche, notes, settings)
+        _execute_pipeline(record, topic, niche, notes, settings, style=style, elements=elements)
     )
     return record
 
